@@ -24,7 +24,7 @@
     "recharts": "^2.12.7",
     "tailwind-merge": "^2.4.0",
     "zod": "^4.6.7",
-    "zustand": "^4.5.4"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
