@@ -73,3 +73,11 @@ internal/frontend/dist/*
 
 # Rapports d'audit generes localement — jamais publies dans le depot
 review*.md
+
+# Fichiers de configuration, de memoire et de session des assistants IA (Claude) —
+# jamais publies dans le depot
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.remember/
+.mcp.json

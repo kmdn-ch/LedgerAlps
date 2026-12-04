@@ -1,0 +1,81 @@
+name: CodeQL
+
+# Analyse statique du code de LedgerAlps : Go (le serveur) et TypeScript (le
+# frontend). Elle cherche les failles dans NOTRE code — injections, XSS,
+# mauvaise gestion de chemins ou de secrets. Elle ne remplace pas vulncheck.yml,
+# qui confronte la toolchain et les modules a la base des vulnerabilites connues.
+#
+# Les resultats apparaissent dans Security > Code scanning. Ce workflow ouvre
+# des alertes ; il ne corrige rien.
+#
+# PREREQUIS : sur un depot PRIVE, le code scanning exige GitHub Code Security.
+# Sur un depot public il est gratuit. Sans cela, l'etape « Initialiser CodeQL »
+# echoue.
+#
+# Go n'accepte pas `build-mode: none` (reserve a C/C++, C#, Java et Rust) :
+# on utilise `autobuild`, qui compile le projet. JavaScript/TypeScript
+# s'analyse sans compilation.
+
+on:
+  push:
+    # `test` est la branche d'integration : elle recoit les memes controles que `main`.
+    branches: [main, test]
+  pull_request:
+  schedule:
+    # Le mercredi, hors du lundi ou vulncheck et compliance-watch tournent deja.
+    - cron: "41 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyse (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write   # publier les alertes
+      packages: read           # telecharger les packs de requetes CodeQL
+      actions: read
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: go
+            build-mode: autobuild
+          - language: javascript-typescript
+            build-mode: none
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      # Meme toolchain que les autres workflows : celle de go.mod.
+      - name: Setup Go
+        if: matrix.language == 'go'
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff  # v5.6.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # CodeQL Action v3 est deprecie : v4. En mode `autobuild`, c'est l'etape
+      # « Analyser » qui lance la compilation si aucune etape `autobuild` n'a
+      # tourne : aucune etape de build a ajouter.
+      - name: Initialiser CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+
+      - name: Analyser
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+        with:
+          category: "/language:${{ matrix.language }}"

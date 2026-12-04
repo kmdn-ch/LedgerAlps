@@ -1,0 +1,76 @@
+# LedgerAlps — Dependabot (Go + npm + GitHub Actions)
+# Emplacement : .github/dependabot.yml
+#
+# Pourquoi ce fichier existe.
+# vulncheck.yml signale deja qu'une vulnerabilite du SERVEUR (modules Go) ne
+# remontait pas : Dependabot ne surveillait que npm. Ce fichier ajoute les
+# modules Go (le produit) et les actions GitHub (la chaine de publication).
+#
+# Dependabot ouvre des pull requests ; il ne fusionne rien. Chaque PR passe
+# ci.yml (test.yml), lint.yml et vulncheck.yml, puis est relue a la main.
+#
+# Sans `target-branch`, Dependabot utilise la branche par defaut (main) : ses PR
+# la visent. Pour les faire passer par la branche d'integration, ajouter
+# `target-branch: "test"` a chaque bloc ci-dessous (les mises a jour de SECURITE
+# visent toujours la branche par defaut).
+#
+# Hors perimetre :
+#   - la directive `go` de go.mod (toolchain de release) reste montee a la main,
+#     comme l'explique vulncheck.yml ;
+#   - aucun Dockerfile ni fichier Python a dependances dans le depot : pas de
+#     blocs `docker` ni `pip`.
+
+version: 2
+
+updates:
+  # ─── Serveur : modules Go (go.mod / go.sum a la racine) ─────────────────────
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:30"
+      timezone: "Europe/Zurich"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      go-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ─── Frontend : npm (frontend/package.json + package-lock.json suivi) ───────
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:30"
+      timezone: "Europe/Zurich"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ─── Chaine de publication : actions GitHub (.github/workflows/*.yml) ───────
+  # Les actions sont epinglees par SHA complet avec un commentaire de version
+  # (« # v4.4.0 ») : Dependabot met a jour le SHA ET le commentaire.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:30"
+      timezone: "Europe/Zurich"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
