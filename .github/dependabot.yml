@@ -9,10 +9,13 @@
 # Dependabot ouvre des pull requests ; il ne fusionne rien. Chaque PR passe
 # ci.yml (test.yml), lint.yml et vulncheck.yml, puis est relue a la main.
 #
-# Sans `target-branch`, Dependabot utilise la branche par defaut (main) : ses PR
-# la visent. Pour les faire passer par la branche d'integration, ajouter
-# `target-branch: "test"` a chaque bloc ci-dessous (les mises a jour de SECURITE
-# visent toujours la branche par defaut).
+# Les PR de mise a jour visent `test`, la branche d'integration (`target-branch`
+# dans chaque bloc), et non `main` : elles y passent la CI puis montent sur `main`
+# avec le reste. Les mises a jour de SECURITE, elles, visent toujours la branche par
+# defaut (main) : GitHub ignore `target-branch` pour elles.
+#
+# Dependabot ne lit ce fichier que sur la branche par defaut : un changement ici ne
+# prend effet qu'une fois sur `main`.
 #
 # Hors perimetre :
 #   - la directive `go` de go.mod (toolchain de release) reste montee a la main,
@@ -26,6 +29,7 @@ updates:
   # ─── Serveur : modules Go (go.mod / go.sum a la racine) ─────────────────────
   - package-ecosystem: "gomod"
     directory: "/"
+    target-branch: "test"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -43,6 +47,7 @@ updates:
   # ─── Frontend : npm (frontend/package.json + package-lock.json suivi) ───────
   - package-ecosystem: "npm"
     directory: "/frontend"
+    target-branch: "test"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -62,6 +67,7 @@ updates:
   # (« # v4.4.0 ») : Dependabot met a jour le SHA ET le commentaire.
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "test"
     schedule:
       interval: "weekly"
       day: "monday"
