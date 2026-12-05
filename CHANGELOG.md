@@ -7,6 +7,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
+
+### Outillage du dépôt
+
+- **Dependabot** surveille chaque lundi les modules Go, les paquets npm du frontend et les actions GitHub, et ouvre des pull requests vers `test` (les mises à jour de sécurité visent `main`). Il ne fusionne rien.
+- **CodeQL** analyse le code Go et TypeScript à chaque poussée sur `main` et `test`, à chaque pull request et chaque mercredi ; les alertes vont dans Security → Code scanning.
+- Les fichiers de configuration et de session des assistants IA (`.claude/`, `CLAUDE.md`, `CLAUDE.local.md`, `.remember/`, `.mcp.json`) sont ignorés par git.
+- ROADMAP : points 17, 18 et 19 raccourcis, point 18 coché, diagramme retiré.
+
 ---
 
 ## [1.6.6] — 2026-11-17
