@@ -39,6 +39,11 @@ func SetBcryptCostForTests(cost int) {
 // prehash applies SHA-256 to the password before bcrypt.
 // bcrypt silently truncates input at 72 bytes; pre-hashing avoids this so that
 // passwords of any length produce distinct hashes (e.g. "a"*72 ≠ "a"*73).
+//
+// SHA-256 n'est PAS le hachage du mot de passe : c'est bcrypt (coût verrouillé par un test), sur ce
+// condensé. CodeQL (go/weak-sensitive-data-hashing) le signale parce qu'il voit SHA-256 appliqué à un mot de
+// passe ; l'alerte est classée « faux positif ». Ne pas changer ce schéma : tous les mots de passe
+// enregistrés deviendraient invérifiables.
 func prehash(password string) []byte {
 	h := sha256.Sum256([]byte(password))
 	return h[:]

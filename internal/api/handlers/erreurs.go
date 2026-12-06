@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/kmdn-ch/ledgeralps/internal/core/journal"
 )
 
 // msgErreurInterne est la phrase rendue quand une défaillance du serveur n'a
@@ -24,7 +25,7 @@ const msgErreurInterne = "erreur interne : la cause est consignée au journal du
 // `message` est la phrase adressée à l'utilisateur ; elle ne doit JAMAIS être
 // construite avec la cause.
 func erreurInterne(c *gin.Context, message string, cause error) {
-	log.Printf("ERROR: %s %s : %s : %v", c.Request.Method, c.FullPath(), message, cause)
+	log.Printf("ERROR: %s %s : %s : %v", c.Request.Method, c.FullPath(), journal.Sur(message), journal.Sur(cause))
 	c.JSON(http.StatusInternalServerError, gin.H{"error": message})
 }
 

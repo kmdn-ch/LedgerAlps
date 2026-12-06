@@ -25,6 +25,7 @@ import (
 	"context"
 	"log"
 
+	"github.com/kmdn-ch/ledgeralps/internal/core/journal"
 	accsvc "github.com/kmdn-ch/ledgeralps/internal/services/accounting"
 )
 
@@ -61,17 +62,17 @@ func (s *Service) recordOn(ctx context.Context, a Actor, table, action, recordID
 	// annonce des livres altérés que personne n'a touchés.
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		log.Printf("WARNING: action %s sur le document %s non tracée: %v", action, recordID, err)
+		log.Printf("WARNING: action %s sur le document %s non tracée: %v", journal.Sur(action), journal.Sur(recordID), journal.Sur(err))
 		return
 	}
 	defer func() { _ = tx.Rollback() }()
 
 	if err := accsvc.RecordDocumentAction(ctx, tx, s.usePostgres,
 		table, a.UserID, action, recordID, a.IP, t); err != nil {
-		log.Printf("WARNING: action %s sur le document %s non tracée: %v", action, recordID, err)
+		log.Printf("WARNING: action %s sur le document %s non tracée: %v", journal.Sur(action), journal.Sur(recordID), journal.Sur(err))
 		return
 	}
 	if err := tx.Commit(); err != nil {
-		log.Printf("WARNING: action %s sur le document %s non tracée: %v", action, recordID, err)
+		log.Printf("WARNING: action %s sur le document %s non tracée: %v", journal.Sur(action), journal.Sur(recordID), journal.Sur(err))
 	}
 }

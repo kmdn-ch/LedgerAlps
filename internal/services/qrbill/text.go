@@ -208,8 +208,11 @@ func decodePDFText(raw string) string {
 					i++
 					oct += string(raw[i])
 				}
+				// Trois chiffres octaux vont jusqu'à \777 (511). ISO 32000-1 §7.3.4.2 : « high-order overflow
+				// shall be ignored » — on garde l'octet de poids faible, explicitement (CodeQL
+				// go/incorrect-integer-conversion signalait la troncature implicite).
 				v, _ := strconv.ParseUint(oct, 8, 16)
-				out = append(out, byte(v))
+				out = append(out, byte(v&0xFF))
 			} else {
 				out = append(out, n)
 			}

@@ -1273,7 +1273,7 @@ func runSetupWizard() {
 		}
 
 		// Wait for server to be ready (up to 30 seconds).
-		appURL := fmt.Sprintf("http://localhost:%s", cfg.Port)
+		appURL := urlLocale(cfg.Port)
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		if err := waitForServer(ctx, appURL, http.DefaultClient); err != nil {
@@ -1416,7 +1416,7 @@ func main() {
 	// Config exists — ensure server is running, then open browser.
 	//
 	// Le serveur n'écoute que sur la boucle locale, en HTTP : une seule adresse à sonder (adresse.go).
-	appURL := fmt.Sprintf("http://localhost:%s", cfg.Port)
+	appURL := urlLocale(cfg.Port)
 	enMarche := false
 	if base, ok := serveurJoignable(cfg); ok {
 		appURL, enMarche = base, true

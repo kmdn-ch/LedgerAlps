@@ -9,14 +9,31 @@ package main
 
 import (
 	"context"
-	"net"
 	"net/http"
+	"strconv"
 	"time"
 )
 
 // adresseDuServeur est l'adresse de base du serveur local, sans barre finale.
 func adresseDuServeur(cfg *config) string {
-	return "http://" + net.JoinHostPort("localhost", cfg.Port)
+	return urlLocale(cfg.Port)
+}
+
+// urlLocale compose « http://localhost:<port> » à partir du port RELU EN ENTIER.
+//
+// Le port vient de config.json ou du formulaire de l'assistant : une saisie. Il est déjà validé à l'entrée
+// (portValide), mais composer l'URL avec la chaîne laissait la saisie atteindre une requête HTTP (CodeQL
+// go/request-forgery, deux alertes critiques). Relu en entier, seul un nombre de 1 à 65535 peut l'atteindre,
+// et le nom d'hôte est fixe : la requête ne peut viser que cette machine.
+//
+// Un port illisible retombe sur 8000 plutôt que de composer une URL avec : cela ne peut pas arriver —
+// loadConfig et l'assistant refusent tout autre port —, et c'est le port par défaut du produit.
+func urlLocale(port string) string {
+	n, err := strconv.Atoi(port)
+	if err != nil || n <= 0 || n > 65535 {
+		n = 8000
+	}
+	return "http://localhost:" + strconv.Itoa(n)
 }
 
 // serveurJoignable rend l'adresse à laquelle le serveur répond maintenant, ou faux.

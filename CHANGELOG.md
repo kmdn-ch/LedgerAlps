@@ -9,6 +9,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
+### Sécurité — premières alertes CodeQL
+
+- **Critique ×2 (`go/request-forgery`, lanceur).** L'URL de sonde et de création du premier administrateur était composée avec le port tel que saisi. Il était déjà validé (nombre de 1 à 65535) et l'hôte fixe : rien n'était exploitable. L'URL est désormais composée par une seule fonction, `urlLocale`, à partir du port relu en entier : seule la machine elle-même, sur un port numérique, peut être visée. Testé avec des valeurs hostiles (`8000@evil.example`, `8000&calc`…).
+- **Élevée (`go/incorrect-integer-conversion`, lecture des QR-factures).** Un échappement octal de chaîne PDF va jusqu'à `\777` ; la troncature à l'octet de poids faible, voulue par la norme PDF, est maintenant explicite. Testé.
+- **Élevée (`go/weak-sensitive-data-hashing`) : faux positif.** Le SHA-256 n'est qu'un pré-hachage avant bcrypt, qui est le hachage du mot de passe ; il évite la troncature de bcrypt à 72 octets. Le schéma reste inchangé (le changer rendrait tous les mots de passe invérifiables) ; la raison est écrite dans le code et l'alerte classée.
+- **Moyenne ×10 (`go/log-injection`).** Un identifiant d'URL ou le texte d'une erreur pouvait porter un retour à la ligne et fabriquer une fausse ligne dans `server.log`. Ces valeurs passent par `journal.Sur`, qui échappe `\r` et `\n`. Testé.
+- **Moyenne ×4 (`go/cookie-secure-not-set`) : voulu.** Sans HTTPS (LedgerAlps n'écoute que sur `127.0.0.1`), un cookie `Secure` serait rejeté par certains navigateurs et l'utilisateur ne pourrait plus se connecter. Alertes classées « ne sera pas corrigé ».
+
 ### Dépendances — modules Go (Dependabot #12)
 
 - `pdfcpu` 0.14 → 0.16.4 : son API prend désormais un contexte ; les trois appels de la lecture des QR-factures (`internal/services/qrbill`) sont adaptés. C'est ce qui cassait la compilation de la PR.

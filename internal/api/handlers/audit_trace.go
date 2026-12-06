@@ -52,6 +52,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	mw "github.com/kmdn-ch/ledgeralps/internal/api/middleware"
+	"github.com/kmdn-ch/ledgeralps/internal/core/journal"
 	"github.com/kmdn-ch/ledgeralps/internal/services/accounting"
 )
 
@@ -125,7 +126,7 @@ func traceFor(ctx context.Context, database *sql.DB, usePostgres bool,
 	tx, err := database.BeginTx(ctx, nil)
 	if err != nil {
 		log.Printf("WARNING: action %s sur %s/%s non tracée: %v",
-			action, table, recordID, err)
+			journal.Sur(action), journal.Sur(table), journal.Sur(recordID), journal.Sur(err))
 		return
 	}
 	defer func() { _ = tx.Rollback() }()
@@ -136,12 +137,12 @@ func traceFor(ctx context.Context, database *sql.DB, usePostgres bool,
 		// rien. C'est l'exploitant qui doit voir cette ligne, pas l'utilisateur
 		// qui vient d'envoyer une facture.
 		log.Printf("WARNING: action %s sur %s/%s non tracée: %v",
-			action, table, recordID, err)
+			journal.Sur(action), journal.Sur(table), journal.Sur(recordID), journal.Sur(err))
 		return
 	}
 	if err := tx.Commit(); err != nil {
 		log.Printf("WARNING: action %s sur %s/%s non tracée: %v",
-			action, table, recordID, err)
+			journal.Sur(action), journal.Sur(table), journal.Sur(recordID), journal.Sur(err))
 	}
 }
 

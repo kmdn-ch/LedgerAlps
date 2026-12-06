@@ -41,6 +41,29 @@ func TestLAdresseDuServeurEstLocaleEtEnClair(t *testing.T) {
 	}
 }
 
+// CodeQL go/request-forgery : seule la machine elle-même, et un port numérique, peuvent atteindre une URL de
+// requête — quoi que contienne la valeur lue.
+func TestUrlLocaleNeLaissePasserQuUnPortNumerique(t *testing.T) {
+	for entree, attendu := range map[string]string{
+		"8000":              "http://localhost:8000",
+		"18099":             "http://localhost:18099",
+		"65535":             "http://localhost:65535",
+		"0":                 "http://localhost:8000",
+		"65536":             "http://localhost:8000",
+		"":                  "http://localhost:8000",
+		"8000@evil.example": "http://localhost:8000",
+		"80/../../evil":     "http://localhost:8000",
+		"8000&calc":         "http://localhost:8000",
+		" 8000":             "http://localhost:8000",
+		"evil.example:80":   "http://localhost:8000",
+		"-1":                "http://localhost:8000",
+	} {
+		if got := urlLocale(entree); got != attendu {
+			t.Errorf("urlLocale(%q) = %q, attendu %q", entree, got, attendu)
+		}
+	}
+}
+
 func TestLeLanceurTrouveLeServeurLocal(t *testing.T) {
 	port, fermer := serveurDeTest(t, false)
 	defer fermer()
