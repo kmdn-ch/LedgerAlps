@@ -17,6 +17,11 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 - **Moyenne ×10 (`go/log-injection`).** Un identifiant d'URL ou le texte d'une erreur pouvait porter un retour à la ligne et fabriquer une fausse ligne dans `server.log`. Ces valeurs passent par `journal.Sur`, qui échappe `\r` et `\n`. Testé.
 - **Moyenne ×4 (`go/cookie-secure-not-set`) : voulu.** Sans HTTPS (LedgerAlps n'écoute que sur `127.0.0.1`), un cookie `Secure` serait rejeté par certains navigateurs et l'utilisateur ne pourrait plus se connecter. Alertes classées « ne sera pas corrigé ».
 
+### Dépendances — actions GitHub (Dependabot #11)
+
+- Sept actions montent d'une version majeure : `checkout` 7, `setup-go` 7, `setup-node` 7, `setup-python` 7, `upload-artifact` 7, `download-artifact` 8, `goreleaser-action` 7. La chaîne de publication est vérifiée par la répétition de publication avant fusion.
+- `golangci-lint-action` reste en 6.5.2 : la 9 n'installe que golangci-lint v2, qui refuse notre `.golangci.yml` (format v1) ; la PR cassait les deux jobs de lint. Dependabot ne proposera plus sa montée majeure tant que la configuration n'est pas migrée.
+
 ### Dépendances — modules Go (Dependabot #12)
 
 - `pdfcpu` 0.14 → 0.16.4 : son API prend désormais un contexte ; les trois appels de la lecture des QR-factures (`internal/services/qrbill`) sont adaptés. C'est ce qui cassait la compilation de la PR.
