@@ -12,6 +12,11 @@
 *.syso binary
 *.ico  binary
 
+# Les bases SQLite de référence des tests (une base CHIFFRÉE par une version précédente du moteur) : un seul
+# octet converti, et le test de compatibilité échouerait — ou pire, passerait sur un fichier qui n'est plus
+# celui qu'il prétend.
+internal/db/testdata/*.db binary
+
 # Les fichiers officiels de la marque. Ils sont la RÉFÉRENCE : le dépôt doit en
 # rendre exactement les octets reçus, sinon « intact » cesse d'être vrai.
 infrastructure/brand/LOGO.svg -text

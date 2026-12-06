@@ -23,6 +23,7 @@ package qrbill
 // d'entreprise de 2 Mo à chaque document.
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -268,7 +269,10 @@ func ReadAllLimited(r io.Reader) ([]byte, error) {
 // s'il n'y était pas — un message que l'utilisateur comprend, là où « document
 // trop volumineux » sur une facture ordinaire ne lui dirait rien d'utile.
 func extrairePageParPage(src, out string, conf *model.Configuration) error {
-	pages, err := api.PageCountFile(src)
+	// pdfcpu 0.16 prend un contexte. Les appelants (DecodePDF, ExtractHints) n'en reçoivent pas : la lecture
+	// est déjà bornée en taille, en pages et en expansion (voir expansion.go), pas en durée.
+	ctx := context.Background()
+	pages, err := api.PageCountFile(ctx, src)
 	if err != nil {
 		return err
 	}
@@ -278,7 +282,7 @@ func extrairePageParPage(src, out string, conf *model.Configuration) error {
 
 	var extraitAvant error
 	for p := 1; p <= pages; p++ {
-		if err := api.ExtractImagesFile(src, out, []string{strconv.Itoa(p)}, conf); err != nil {
+		if err := api.ExtractImagesFile(ctx, src, out, []string{strconv.Itoa(p)}, conf); err != nil {
 			// Une page sans image, ou qu'une seule page refuse de rendre, ne
 			// doit pas condamner le document : le QR est peut-être ailleurs.
 			// L'erreur n'est retenue que pour le cas où AUCUNE page ne donne

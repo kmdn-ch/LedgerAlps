@@ -9,6 +9,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
+### Dépendances — modules Go (Dependabot #12)
+
+- `pdfcpu` 0.14 → 0.16.4 : son API prend désormais un contexte ; les trois appels de la lecture des QR-factures (`internal/services/qrbill`) sont adaptés. C'est ce qui cassait la compilation de la PR.
+- `ncruces/go-sqlite3` 0.35.3 → 0.38.2 (moteur SQLite en WebAssembly v3 → v6), le module qui **chiffre la base**. Vérifié avant fusion : une base chiffrée et une base en clair écrites par l'ancienne version s'ouvrent avec la nouvelle, passent `integrity_check` et acceptent une écriture relue après réouverture, et l'inverse. Un test permanent le tient désormais : `internal/db/testdata` porte une base chiffrée par la 0.35.3, et toute mise à jour future du module doit encore l'ouvrir.
+- `golang-jwt` 5.4.0, `x/crypto` 0.59, `x/image` 0.47, `x/sys` 0.50, `x/text` 0.44.
+
 ### Outillage du dépôt
 
 - **Dependabot** surveille chaque lundi les modules Go, les paquets npm du frontend et les actions GitHub, et ouvre des pull requests vers `test` (les mises à jour de sécurité visent `main`). Il ne fusionne rien.

@@ -23,6 +23,7 @@ package qrbill
 // dont on voit la provenance se corrige, un champ pré-rempli anonyme se croit.
 
 import (
+	"context"
 	"math"
 	"os"
 	"path/filepath"
@@ -64,7 +65,8 @@ func extractText(data []byte) ([]textItem, error) {
 
 	conf := model.NewDefaultConfiguration()
 	conf.ValidationMode = model.ValidationRelaxed
-	if err := api.ExtractContentFile(src, out, nil, conf); err != nil {
+	// Contexte non annulable : voir extrairePageParPage (pdf.go).
+	if err := api.ExtractContentFile(context.Background(), src, out, nil, conf); err != nil {
 		return nil, err
 	}
 
