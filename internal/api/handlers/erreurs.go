@@ -25,7 +25,7 @@ const msgErreurInterne = "erreur interne : la cause est consignée au journal du
 // `message` est la phrase adressée à l'utilisateur ; elle ne doit JAMAIS être
 // construite avec la cause.
 func erreurInterne(c *gin.Context, message string, cause error) {
-	log.Printf("ERROR: %s %s : %s : %v", c.Request.Method, c.FullPath(), journal.Sur(message), journal.Sur(cause))
+	log.Printf("ERROR: %s %s : %s : %v", journal.Sur(c.Request.Method), journal.Sur(c.FullPath()), journal.Sur(message), journal.Sur(cause))
 	c.JSON(http.StatusInternalServerError, gin.H{"error": message})
 }
 
