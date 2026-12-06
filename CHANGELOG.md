@@ -17,6 +17,10 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 - **Moyenne ×10 (`go/log-injection`).** Un identifiant d'URL ou le texte d'une erreur pouvait porter un retour à la ligne et fabriquer une fausse ligne dans `server.log`. Ces valeurs passent par `journal.Sur`, qui échappe `\r` et `\n`. Testé.
 - **Moyenne ×4 (`go/cookie-secure-not-set`) : voulu.** Sans HTTPS (LedgerAlps n'écoute que sur `127.0.0.1`), un cookie `Secure` serait rejeté par certains navigateurs et l'utilisateur ne pourrait plus se connecter. Alertes classées « ne sera pas corrigé ».
 
+### Dépendances — montées majeures du frontend
+
+- **zustand 4 → 5 (#15).** Magasins de la session et de la langue. Aucun sélecteur ne renvoie d'objet neuf (le piège de la v5) ; vérifié dans un navigateur sur un serveur de bac à sable : langue conservée après rechargement, connexion avec second facteur, reprise de session sur cinq pages, déconnexion qui protège les pages, aucune erreur en console.
+
 ### Dépendances — frontend (Dependabot #14)
 
 - Mineures et correctifs : `@tanstack/react-query` 5.108, `axios` 1.22, `react-hook-form` 7.92, `react-router-dom` 7.18.7, `autoprefixer` 10.7, `postcss` 8.5. Typage et construction verts en CI ; **pas encore essayé dans un navigateur** — à valider sur la prochaine version candidate.
