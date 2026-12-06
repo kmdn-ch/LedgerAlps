@@ -111,16 +111,15 @@ jobs:
           cache: false
 
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@55c2c1448f86e01eaae002a5a3a9624417608d84  # v6.5.2
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a  # v9.3.0
         with:
           # Version FIXE, et non « latest » : sinon le linteur change sous nos
           # pieds et une CI verte devient rouge sans qu'aucune ligne du depot
           # ait bouge. install-mode: goinstall lance un `go install` ; sans
           # version epinglee, c'est un `@latest` non verifie a chaque execution.
-          # v1.64.8, derniere de la serie 1.x : le .golangci.yml du depot est
-          # au schema v1 (« linters-settings: »), que golangci-lint v2 refuse.
-          # Passer a v2 demande de reecrire la configuration -- c'est une
-          # decision, pas un epinglage, et elle ne se prend pas ici.
-          version: v1.64.8
+          # v2.15.0 : le .golangci.yml est au schema v2 depuis decembre 2026
+          # (migration a perimetre constant, voir l'en-tete du fichier). L'action
+          # v7 et plus n'installe que golangci-lint v2.
+          version: v2.15.0
           install-mode: goinstall
           args: --timeout=5m

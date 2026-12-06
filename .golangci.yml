@@ -1,19 +1,100 @@
+# golangci-lint v2 (schéma « version: "2" »).
+#
+# Migré depuis le schéma v1 en décembre 2026 : golangci-lint-action v7 et plus n'installe que golangci-lint
+# v2, et la v2 refuse le schéma v1 (« linters-settings: »). La migration garde le MÊME périmètre qu'en v1 :
+#   - govet, staticcheck, errcheck, unused, ineffassign : jeu « standard » de la v2, actif par défaut ;
+#   - gosimple n'existe plus seul : ses contrôles (S…) sont dans staticcheck ;
+#   - typecheck n'est plus un linteur : une erreur de compilation est toujours signalée ;
+#   - gofmt devient un « formateur » (section formatters) ;
+#   - les exclusions par défaut de la v1 sont reprises par les « presets » ci-dessous.
+version: "2"
+
 run:
   timeout: 5m
   tests: true
 
 linters:
   enable:
-    - govet
-    - staticcheck
-    - errcheck
-    - unused
-    - gosimple
-    - ineffassign
-    - typecheck
     - bodyclose
     - noctx
     - sqlclosecheck
+  disable:
+    - exhaustive
+    - wrapcheck
+    - nlreturn
+    - godot
+    - godox
+    - funlen
+    - cyclop
+    - gocognit
+    # misspell: multilingual codebase (French/Swiss comments, British spellings like
+    # "cancelled" are valid in this context)
+    - misspell
+
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+        - shadow
+        # unusedwrite: Contact.IsActive is scanned from DB but not used in PDF rendering —
+        # acceptable pattern for partial struct population
+        - unusedwrite
+    staticcheck:
+      # En v2, « all » comprend aussi les familles ST (style, ex-stylecheck) et QF (suggestions), que la v1
+      # n'activait pas : elles sont retirées pour garder le périmètre de la v1 (SA + S). SA1019 (API
+      # dépréciée) reste désactivé, comme avant.
+      checks:
+        - all
+        - -SA1019
+        - -ST*
+        - -QF*
+
+  exclusions:
+    generated: lax
+    # Les exclusions par défaut de la v1, reprises telles quelles.
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # Test files have less strict requirements
+      - path: _test\.go
+        linters:
+          - errcheck
+          - bodyclose
+      # Migration files are SQL, not Go
+      - path: internal/db/migrations
+        linters:
+          - all
+      # Generated files
+      - path: .*\.pb\.go
+        linters:
+          - all
+      # tx.Rollback in deferred error paths — the error is secondary to the
+      # primary error already being returned; suppress to avoid noise.
+      - linters:
+          - errcheck
+        text: Error return value of `.*Rollback` is not checked
+      # Integration tests use http.NewRequest without context (pre-existing pattern)
+      - path: internal/integration/integration_test\.go
+        linters:
+          - noctx
+      # noctx en v2 controle aussi exec.Command, database/sql, net.Listen et httptest.NewRequest, que la v1
+      # ne regardait pas (36 appels a la migration, dont le demarrage du serveur par le lanceur : un contexte
+      # annule y tuerait le processus enfant). Migration a perimetre CONSTANT : seules les requetes HTTP
+      # sortantes restent controlees, comme en v1. Adopter le reste est un chantier a part.
+      - linters:
+          - noctx
+        text: '(os/exec\.Command|database/sql|net\.Listen|httptest\.NewRequest)'
+
+issues:
+  max-issues-per-linter: 50
+  max-same-issues: 5
+
+formatters:
+  enable:
     # gofmt a longtemps ete DESACTIVE, sur un diagnostic errone.
     #
     # Le commentaire disait « pre-existing files have Windows CRLF
@@ -28,55 +109,5 @@ linters:
     # monde. La consigne de remplacement -- « run gofmt manually » -- n'etait
     # appliquee par rien, et treize fichiers avaient derive.
     - gofmt
-  disable:
-    - exhaustive
-    - wrapcheck
-    - nlreturn
-    - gci
-    - godot
-    - godox
-    - funlen
-    - cyclop
-    - gocognit
-    # misspell: multilingual codebase (French/Swiss comments, British spellings like
-    # "cancelled" are valid in this context)
-    - misspell
-
-linters-settings:
-  govet:
-    enable-all: true
-    disable:
-      - fieldalignment
-      - shadow
-      # unusedwrite: Contact.IsActive is scanned from DB but not used in PDF rendering —
-      # acceptable pattern for partial struct population
-      - unusedwrite
-  staticcheck:
-    checks: ["all", "-SA1019"]
-
-issues:
-  max-issues-per-linter: 50
-  max-same-issues: 5
-  exclude-rules:
-    # Test files have less strict requirements
-    - path: _test\.go
-      linters:
-        - errcheck
-        - bodyclose
-    # Migration files are SQL, not Go
-    - path: internal/db/migrations
-      linters:
-        - all
-    # Generated files
-    - path: ".*\\.pb\\.go"
-      linters:
-        - all
-    # tx.Rollback in deferred error paths — the error is secondary to the
-    # primary error already being returned; suppress to avoid noise.
-    - linters:
-        - errcheck
-      text: "Error return value of `.*Rollback` is not checked"
-    # Integration tests use http.NewRequest without context (pre-existing pattern)
-    - path: internal/integration/integration_test\.go
-      linters:
-        - noctx
+  exclusions:
+    generated: lax

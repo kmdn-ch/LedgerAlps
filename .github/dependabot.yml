@@ -84,12 +84,6 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(ci)"
-    ignore:
-      # golangci-lint-action v7 et plus n'installe que golangci-lint v2, qui refuse notre .golangci.yml
-      # (schema v1) : la montee de la PR #11 cassait les deux jobs de lint. A lever avec la migration de la
-      # configuration en v2 (voir lint.yml).
-      - dependency-name: "golangci/golangci-lint-action"
-        update-types: ["version-update:semver-major"]
     groups:
       github-actions:
         patterns:

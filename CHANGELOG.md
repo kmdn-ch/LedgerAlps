@@ -41,6 +41,8 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
 ### Outillage du dépôt
 
+- **golangci-lint passe en v2 (2.15.0)**, avec `golangci-lint-action` 9.3. La configuration est réécrite au schéma v2 à périmètre constant : mêmes linteurs, gosimple fondu dans staticcheck, gofmt en formateur, exclusions par défaut de la v1 reprises ; les familles de style ST et QF de staticcheck, et les nouveaux contrôles de `noctx` (`exec.Command`, `database/sql`, `net.Listen`, `httptest`, 36 appels), restent hors périmètre, à adopter à part. Vérifié en local : aucun constat hors artefacts CRLF, et le linteur détecte toujours une erreur non vérifiée, du code mort et une requête HTTP sans contexte. Dependabot peut de nouveau proposer les montées de l'action.
+
 - **Dependabot** surveille chaque lundi les modules Go, les paquets npm du frontend et les actions GitHub, et ouvre des pull requests vers `test` (les mises à jour de sécurité visent `main`). Il ne fusionne rien.
 - **CodeQL** analyse le code Go et TypeScript à chaque poussée sur `main` et `test`, à chaque pull request et chaque mercredi ; les alertes vont dans Security → Code scanning.
 - Les fichiers de configuration et de session des assistants IA (`.claude/`, `CLAUDE.md`, `CLAUDE.local.md`, `.remember/`, `.mcp.json`) sont ignorés par git.
