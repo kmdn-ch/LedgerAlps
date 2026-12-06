@@ -20,6 +20,7 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 ### Dépendances — montées majeures du frontend
 
 - **zustand 4 → 5 (#15).** Magasins de la session et de la langue. Aucun sélecteur ne renvoie d'objet neuf (le piège de la v5) ; vérifié dans un navigateur sur un serveur de bac à sable : langue conservée après rechargement, connexion avec second facteur, reprise de session sur cinq pages, déconnexion qui protège les pages, aucune erreur en console.
+- **React 18 → 19 (#17).** La PR de Dependabot montait `react` en 19 mais laissait `react-dom` en 18 — l'interface aurait planté au démarrage. `react-dom` et `@types/react-dom` sont montés avec (19.3), et Dependabot groupe désormais ces quatre paquets. Typage sans retouche ; vérifié dans un navigateur : six pages, aperçu PDF, réglages, formulaire de facture (ajout de ligne, saisie) et garde « modifications non enregistrées », aucune erreur en console.
 
 ### Dépendances — frontend (Dependabot #14)
 

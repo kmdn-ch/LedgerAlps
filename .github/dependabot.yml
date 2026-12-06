@@ -57,6 +57,14 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
+      # React et react-dom (et leurs types) montent ENSEMBLE : la PR #17 montait react en 19 en laissant
+      # react-dom en 18, ce qui fait planter l'interface au demarrage. Ce groupe passe avant les autres.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
       npm-minor-patch:
         update-types:
           - "minor"
