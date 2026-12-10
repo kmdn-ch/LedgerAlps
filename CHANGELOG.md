@@ -9,6 +9,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
+### Sécurité — Go 1.26.12 et `golang.org/x/net` 0.64
+
+- La veille de vulnérabilités (govulncheck) signale cinq failles **atteignables par notre code** : GO-2026-7037, 7039, 7049, 7051 et 7052, dans `net/http` et `mime/multipart` de Go 1.26.11 (corrigées en 1.26.12) et dans `golang.org/x/net` 0.62 (corrigées en 0.64). Les chemins passent par la vérification de mise à jour (`updatecheck`) et l'export de l'archive légale. La toolchain de publication passe en Go 1.26.12, `x/net` en 0.64.0 (avec `x/crypto` 0.60.0, qu'il requiert).
+
 ### Sécurité — premières alertes CodeQL
 
 - **Critique ×2 (`go/request-forgery`, lanceur).** L'URL de sonde et de création du premier administrateur était composée avec le port tel que saisi. Il était déjà validé (nombre de 1 à 65535) et l'hôte fixe : rien n'était exploitable. L'URL est désormais composée par une seule fonction, `urlLocale`, à partir du port relu en entier : seule la machine elle-même, sur un port numérique, peut être visée. Testé avec des valeurs hostiles (`8000@evil.example`, `8000&calc`…).
