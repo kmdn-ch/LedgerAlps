@@ -195,7 +195,10 @@ jobs:
           cd installer-work
           zip=$(ls ledgeralps_*_windows_amd64.zip)
           echo "Archive Windows : $zip"
-          unzip -o "$zip"
+          # Expand-Archive (PowerShell) et non `unzip` : l'image windows-latest du 7 decembre 2026
+          # (preparateur 20261207) ne fournit plus `unzip` dans Git Bash, et l'etape echouait avec
+          # « unzip: command not found ». PowerShell est present sur tout runner Windows.
+          pwsh -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '$zip' -DestinationPath . -Force"
           cd ..
           STAGE="infrastructure/windows"
           cp installer-work/ledgeralps-server.exe "$STAGE/"
