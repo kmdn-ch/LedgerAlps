@@ -323,6 +323,8 @@ export const en: Catalogue = {
 
   // ─── Paramètres ───
   'pr.sousTitre': 'Your company settings',
+  'pr.quitterCons': 'The changes to your company settings are not saved and will be lost. The settings stay as they were.',
+  'pr.quitterRassur': 'Stay on the page and click “Save” (Identity, Bank and Invoicing tabs) to keep them.',
   'pr.ongletIdentite': 'Identity',
   'pr.ongletBanque': 'Bank',
   'pr.ongletFacturation': 'Invoicing',
@@ -678,6 +680,8 @@ export const en: Catalogue = {
   'co.erreurSauvegarde': 'Error while saving.',
   'co.introuvable': 'Contact not found.',
   'co.enregistre': 'Changes saved.',
+  'co.quitterCons': 'The changes to this contact are not saved and will be lost. The contact stays as it was.',
+  'co.quitterRassur': 'Stay on the page and click “Save” to keep them.',
   'co.type': 'Type *',
   'co.client': 'Customer',
   'co.fournisseur': 'Supplier',

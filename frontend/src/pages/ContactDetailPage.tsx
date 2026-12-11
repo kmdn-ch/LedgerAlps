@@ -9,7 +9,8 @@ import { z } from 'zod'
 import { ArrowLeft, Save, Building2, User } from 'lucide-react'
 import { contactsApi } from '@/api/client'
 import { ContactDocuments } from '@/components/contacts/ContactDocuments'
-import { PageHeader, LoadingSpinner, ErrorBanner } from '@/components/ui'
+import { PageHeader, LoadingSpinner, ErrorBanner, ConfirmDialog } from '@/components/ui'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import type { Contact } from '@/types'
 import { useCanWrite, RAISON_LECTURE_SEULE } from '@/hooks/usePermissions'
 import { useT, useTv } from '@/i18n/useT'
@@ -77,7 +78,7 @@ export function ContactDetailPage() {
   })
 
   const {
-    register, handleSubmit, reset, watch,
+    register, handleSubmit, reset, getValues, watch,
     formState: { errors, isDirty },
   } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
@@ -112,9 +113,16 @@ export function ContactDetailPage() {
     })
   }, [contact, reset])
 
+  // Garde de saisie, comme sur les factures. AVANT les retours anticipés : c'est un hook.
+  const guard = useUnsavedGuard(isDirty)
+
   const save = useMutation({
     mutationFn: (data: FormData) => contactsApi.update(contactId!, data),
     onSuccess: () => {
+      // On reste sur la page : ce qui vient d'être enregistré devient la nouvelle référence. Désarmer
+      // le garde laisserait la modification SUIVANTE sans protection ; attendre la relecture ne suffit
+      // pas, car si le serveur rend la même fiche (une espace en trop, retirée), rien ne se recharge.
+      reset(getValues())
       qc.invalidateQueries({ queryKey: ['contact', contactId] })
       qc.invalidateQueries({ queryKey: ['contacts'] })
     },
@@ -131,6 +139,17 @@ export function ContactDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto">
+      <ConfirmDialog
+        open={guard.blocked}
+        tone="danger"
+        title={t('nf.quitterTitre')}
+        consequences={[t('co.quitterCons')]}
+        reassurance={t('co.quitterRassur')}
+        confirmLabel={t('nf.quitterConfirmer')}
+        onConfirm={guard.confirmLeave}
+        onCancel={guard.cancelLeave}
+      />
+
       {/* En-tête */}
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => navigate('/contacts')} className="btn-ghost btn-sm">

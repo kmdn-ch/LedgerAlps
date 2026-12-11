@@ -324,6 +324,8 @@ export const de: Catalogue = {
 
   // ─── Paramètres ───
   'pr.sousTitre': 'Konfiguration Ihres Unternehmens',
+  'pr.quitterCons': 'Die Änderungen an Ihren Unternehmenseinstellungen sind nicht gespeichert und gehen verloren. Die Einstellungen bleiben, wie sie waren.',
+  'pr.quitterRassur': 'Bleiben Sie auf der Seite und klicken Sie auf «Speichern» (Register Identität, Bank und Fakturierung), um sie zu behalten.',
   'pr.ongletIdentite': 'Identität',
   'pr.ongletBanque': 'Bank',
   'pr.ongletFacturation': 'Fakturierung',
@@ -679,6 +681,8 @@ export const de: Catalogue = {
   'co.erreurSauvegarde': 'Fehler beim Speichern.',
   'co.introuvable': 'Kontakt nicht gefunden.',
   'co.enregistre': 'Änderungen gespeichert.',
+  'co.quitterCons': 'Die Änderungen an diesem Kontakt sind nicht gespeichert und gehen verloren. Der Kontakt bleibt, wie er war.',
+  'co.quitterRassur': 'Bleiben Sie auf der Seite und klicken Sie auf «Speichern», um sie zu behalten.',
   'co.type': 'Art *',
   'co.client': 'Kunde',
   'co.fournisseur': 'Lieferant',

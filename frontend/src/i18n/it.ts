@@ -323,6 +323,8 @@ export const it: Catalogue = {
 
   // ─── Paramètres ───
   'pr.sousTitre': 'Configurazione della sua società',
+  'pr.quitterCons': 'Le modifiche alle impostazioni della vostra società non sono salvate: andranno perse. Le impostazioni restano com’erano.',
+  'pr.quitterRassur': 'Restate sulla pagina e cliccate su «Salva» (schede Identità, Banca e Fatturazione) per conservarle.',
   'pr.ongletIdentite': 'Identità',
   'pr.ongletBanque': 'Banca',
   'pr.ongletFacturation': 'Fatturazione',
@@ -678,6 +680,8 @@ export const it: Catalogue = {
   'co.erreurSauvegarde': 'Errore durante il salvataggio.',
   'co.introuvable': 'Contatto non trovato.',
   'co.enregistre': 'Modifiche registrate.',
+  'co.quitterCons': 'Le modifiche a questo contatto non sono salvate: andranno perse. La scheda resta com’era.',
+  'co.quitterRassur': 'Restate sulla pagina e cliccate su «Salva» per conservarle.',
   'co.type': 'Tipo *',
   'co.client': 'Cliente',
   'co.fournisseur': 'Fornitore',

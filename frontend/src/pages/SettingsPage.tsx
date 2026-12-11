@@ -11,7 +11,8 @@ import {
   Upload, Trash2, ImageOff, Loader2, AlertTriangle, Database, Wrench, UserCog,
 } from 'lucide-react'
 import { settingsApi } from '@/api/client'
-import { PageHeader, ErrorBanner } from '@/components/ui'
+import { PageHeader, ErrorBanner, ConfirmDialog } from '@/components/ui'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { estQRIBAN } from '@/utils'
 import { useCanWrite, RAISON_LECTURE_SEULE } from '@/hooks/usePermissions'
 import { useT, useTv } from '@/i18n/useT'
@@ -109,7 +110,7 @@ export function SettingsPage() {
     queryFn:  () => settingsApi.getCompany().then(r => r.data),
   })
 
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<FormInput, unknown, FormData>({
+  const { register, handleSubmit, reset, getValues, watch, formState: { errors, isDirty } } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       company_name: '',
@@ -134,9 +135,14 @@ export function SettingsPage() {
     },
   })
 
-  // Pre-fill form when settings load
+  // Remplir le formulaire à la lecture des paramètres — jamais par-dessus une saisie en cours. Ajouter
+  // ou supprimer le logo relit ces paramètres : sans ce test, le nom et l'adresse qu'on venait de
+  // taper disparaissaient en silence.
+  //
+  // `isDirty` n'est PAS dans les dépendances, et c'est voulu : il repasse à faux dès l'enregistrement,
+  // avant la relecture — l'effet rejouerait alors les ANCIENNES valeurs par-dessus les nouvelles.
   useEffect(() => {
-    if (company) {
+    if (company && !isDirty) {
       reset({
         company_name:          company.company_name           ?? '',
         legal_form:            company.legal_form             ?? '',
@@ -161,6 +167,10 @@ export function SettingsPage() {
     }
   }, [company, reset])
 
+  // Garde de saisie, comme sur les factures. AVANT le retour anticipé : c'est un hook. Changer
+  // d'onglet ne quitte pas la page et ne perd rien : la question ne vient qu'en partant ailleurs.
+  const guard = useUnsavedGuard(isDirty)
+
   const save = useMutation({
     // Vide = 0 : le serveur efface le taux. Absent, il ne le toucherait pas — et effacer le champ
     // à l'écran sans l'effacer en base serait un mensonge.
@@ -169,6 +179,9 @@ export function SettingsPage() {
       tdfn_rate: data.tdfn_rate.trim() === '' ? 0 : Number(data.tdfn_rate.trim().replace(',', '.')),
     }),
     onSuccess: () => {
+      // On reste sur la page : ce qui vient d'être enregistré devient la nouvelle référence, et la
+      // modification suivante reste protégée.
+      reset(getValues())
       qc.invalidateQueries({ queryKey: ['company-settings'] })
       // La liste de mise en route relit ces mêmes champs. Sans cette ligne,
       // quelqu'un saisit sa localité, revient au tableau de bord et y lit
@@ -245,6 +258,17 @@ export function SettingsPage() {
 
   return (
     <div>
+      <ConfirmDialog
+        open={guard.blocked}
+        tone="danger"
+        title={t('nf.quitterTitre')}
+        consequences={[t('pr.quitterCons')]}
+        reassurance={t('pr.quitterRassur')}
+        confirmLabel={t('nf.quitterConfirmer')}
+        onConfirm={guard.confirmLeave}
+        onCancel={guard.cancelLeave}
+      />
+
       <PageHeader
         title={t('nav.parametres')}
         subtitle={t('pr.sousTitre')}

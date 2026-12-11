@@ -97,3 +97,78 @@ func TestLeControleDeGardeVoitLeDefaut(t *testing.T) {
 		t.Errorf("une page correcte est signalée : %v", d)
 	}
 }
+
+// # Un formulaire SANS garde (retours sur la 1.6.7-rc3)
+//
+// Le contrôle ci-dessus ne voit que les pages qui ont déjà un garde. La modification d'une facture,
+// la fiche d'un contact et les paramètres n'en avaient aucun : la saisie s'y perdait sans un mot, et
+// tout restait vert. Une page de `pages/` qui ouvre un formulaire doit donc avoir le sien.
+var reFormulaire = regexp.MustCompile(`\buseForm\s*[<(]`)
+
+// sansGarde : les pages où quitter ne perd rien qu'on veuille garder.
+var sansGarde = map[string]string{
+	"pages/LoginPage.tsx": "un courriel et un mot de passe : il n'y a rien à enregistrer",
+}
+
+// defautsDeFormulaire rend ce qui manque à une page de saisie : le garde, ou le moyen de le faire
+// taire une fois la saisie enregistrée — sans quoi il annonce la perte de ce qui vient d'être sauvé.
+func defautsDeFormulaire(src string) []string {
+	if !reFormulaire.MatchString(src) {
+		return nil
+	}
+	if !reAppelGarde.MatchString(src) {
+		return []string{"un formulaire sans useUnsavedGuard : quitter la page perd la saisie sans un mot"}
+	}
+	if !strings.Contains(src, ".désarmer()") && !strings.Contains(src, "reset(getValues())") {
+		return []string{"rien ne fait taire le garde après l'enregistrement (`désarmer()` si l'on quitte la page, `reset(getValues())` si l'on y reste)"}
+	}
+	return nil
+}
+
+func TestChaquePageDeSaisieAUnGarde(t *testing.T) {
+	lues := 0
+	for chemin, src := range sourcesTS(t) {
+		if !strings.HasPrefix(chemin, "pages/") || !reFormulaire.MatchString(src) {
+			continue
+		}
+		lues++
+		if _, exemptee := sansGarde[chemin]; exemptee {
+			continue
+		}
+		for _, d := range defautsDeFormulaire(src) {
+			t.Errorf("%s : %s", chemin, d)
+		}
+	}
+	if lues < 4 {
+		t.Fatalf("%d page(s) de saisie trouvée(s) : le test ne vérifie plus rien, useForm a-t-il changé de nom ?", lues)
+	}
+}
+
+func TestLeControleDeFormulaireVoitLeDefaut(t *testing.T) {
+	const form = "  const { reset } = useForm<A, unknown, B>({})\n"
+	const garde = "  const guard = useUnsavedGuard(isDirty)\n"
+	if len(defautsDeFormulaire(form)) == 0 {
+		t.Error("un formulaire sans garde n'est pas signalé")
+	}
+	if len(defautsDeFormulaire(form+garde)) == 0 {
+		t.Error("un garde que rien ne fait taire n'est pas signalé")
+	}
+	for _, silence := range []string{"  guard.désarmer()\n", "  reset(getValues())\n"} {
+		if d := defautsDeFormulaire(form + garde + silence); len(d) != 0 {
+			t.Errorf("une page correcte est signalée : %v", d)
+		}
+	}
+}
+
+// Téléverser ou supprimer le logo fait relire les paramètres, et la relecture réécrivait TOUT le
+// formulaire : le nom et l'adresse qu'on venait de taper disparaissaient sans un mot, sans même
+// quitter la page — aucun garde ne peut le voir. La relecture ne touche donc pas une saisie en cours.
+func TestRelireLesParametresNEffacePasLaSaisie(t *testing.T) {
+	src := sourcesTS(t)["pages/SettingsPage.tsx"]
+	if !strings.Contains(src, "uploadLogo") || !strings.Contains(src, "reset({") {
+		t.Fatal("SettingsPage a changé de forme : ce test ne vérifie plus rien")
+	}
+	if !regexp.MustCompile(`if \(company && !isDirty\) \{\s*reset\(\{`).MatchString(src) {
+		t.Error("le formulaire des paramètres est réécrit même pendant une saisie : ajouter un logo efface ce qui n'est pas enregistré")
+	}
+}

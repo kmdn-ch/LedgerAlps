@@ -367,6 +367,8 @@ export const fr = {
 
   // ─── Paramètres ───
   'pr.sousTitre': 'Configuration de votre société',
+  'pr.quitterCons': 'Les modifications des paramètres de votre société ne sont pas enregistrées : elles seront perdues. Les paramètres restent tels qu’ils étaient.',
+  'pr.quitterRassur': 'Restez sur la page et cliquez sur « Enregistrer » (onglets Identité, Banque et Facturation) pour les conserver.',
   'pr.ongletIdentite': 'Identité',
   'pr.ongletBanque': 'Banque',
   'pr.ongletFacturation': 'Facturation',
@@ -722,6 +724,8 @@ export const fr = {
   'co.erreurSauvegarde': 'Erreur lors de la sauvegarde.',
   'co.introuvable': 'Contact introuvable.',
   'co.enregistre': 'Modifications enregistrées.',
+  'co.quitterCons': 'Les modifications de ce contact ne sont pas enregistrées : elles seront perdues. La fiche reste telle qu’elle était.',
+  'co.quitterRassur': 'Restez sur la page et cliquez sur « Enregistrer » pour les conserver.',
   'co.type': 'Type *',
   'co.client': 'Client',
   'co.fournisseur': 'Fournisseur',
