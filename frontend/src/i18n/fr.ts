@@ -710,6 +710,8 @@ export const fr = {
   'nf.documentEnvoye': 'Un document envoyé ne se modifie plus. Pour le corriger, annulez-le puis réactivez-le en brouillon, ou émettez une note de crédit.',
   'nf.modifierFacture': 'Modifier la facture {numero}',
   'nf.modifierOffre': 'Modifier l’offre {numero}',
+  'nf.quitterModifsCons': 'Vos modifications ne sont pas enregistrées : elles seront perdues. La facture reste telle qu’elle était avant d’ouvrir cette page.',
+  'nf.quitterModifsRassur': 'Restez sur la page et cliquez sur « Enregistrer les modifications » pour les conserver.',
 
   // ─── Fiche contact ───
   'co.abandonnerTitre': 'Abandonner cette fiche ?',
@@ -918,8 +920,8 @@ export const fr = {
   'cf.olicoAide2': 'La conservation sur support modifiable est autorisée à condition que des procédés techniques garantissent l’intégrité des données. La chaîne d’empreintes le fait ; ces deux documents permettent de le montrer.',
   'cf.attestationTitre': 'Attestation d’intégrité',
   'cf.attestationDesc': 'État de la chaîne, empreinte de tête, périmètre couvert — et ce que l’attestation ne prouve pas. À remettre à votre fiduciaire ou à un réviseur.',
-  'cf.archiveTitre': 'Archive légale et export de réversibilité',
-  'cf.archiveDesc': 'Dix ans de pièces en JSON (exact) et en CSV (ouvrable dans un tableur, importable ailleurs), avec un manifeste d’empreintes. Vos données ne sont retenues par aucun format.',
+  'cf.archiveDansRapports': 'Elle se télécharge dans Rapports → Archivage légal, ouvert à tous les rôles, lecture seule comprise : dix ans de pièces en JSON et en CSV, avec un manifeste d’empreintes.',
+  'cf.ouvrirRapports': 'Ouvrir les rapports',
   'cf.echecTelechargement': 'Le téléchargement a échoué.',
   'cf.nom': 'Nom',
   'cf.debut': 'Début',

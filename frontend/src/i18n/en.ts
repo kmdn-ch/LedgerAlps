@@ -666,6 +666,8 @@ export const en: Catalogue = {
   'nf.documentEnvoye': 'A sent document can no longer be edited. To correct it, cancel it and reactivate it as a draft, or issue a credit note.',
   'nf.modifierFacture': 'Edit invoice {numero}',
   'nf.modifierOffre': 'Edit quote {numero}',
+  'nf.quitterModifsCons': 'Your changes are not saved: they will be lost. The invoice stays as it was before you opened this page.',
+  'nf.quitterModifsRassur': 'Stay on the page and click “Save changes” to keep them.',
 
   // ─── Fiche contact ───
   'co.abandonnerTitre': 'Discard this record?',
@@ -874,8 +876,8 @@ export const en: Catalogue = {
   'cf.olicoAide2': 'Retention on a modifiable medium is allowed provided technical means guarantee the integrity of the data. The hash chain does this; these two documents let you show it.',
   'cf.attestationTitre': 'Integrity attestation',
   'cf.attestationDesc': 'State of the chain, head hash, scope covered — and what the attestation does not prove. To hand to your trustee or an auditor.',
-  'cf.archiveTitre': 'Legal archive and reversibility export',
-  'cf.archiveDesc': 'Ten years of records in JSON (exact) and CSV (openable in a spreadsheet, importable elsewhere), with a manifest of hashes. No format holds your data hostage.',
+  'cf.archiveDansRapports': 'It is downloaded from Reports → Legal archiving, open to every role, read-only included: ten years of records in JSON and CSV, with a checksum manifest.',
+  'cf.ouvrirRapports': 'Open reports',
   'cf.echecTelechargement': 'The download failed.',
   'cf.nom': 'Name',
   'cf.debut': 'Start',

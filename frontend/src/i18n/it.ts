@@ -666,6 +666,8 @@ export const it: Catalogue = {
   'nf.documentEnvoye': 'Un documento inviato non si modifica più. Per correggerlo, annullarlo e riattivarlo come bozza, oppure emettere una nota di credito.',
   'nf.modifierFacture': 'Modificare la fattura {numero}',
   'nf.modifierOffre': 'Modificare l’offerta {numero}',
+  'nf.quitterModifsCons': 'Le vostre modifiche non sono registrate: andranno perdute. La fattura resta com’era prima di aprire questa pagina.',
+  'nf.quitterModifsRassur': 'Restate sulla pagina e cliccate su «Salvare le modifiche» per conservarle.',
 
   // ─── Fiche contact ───
   'co.abandonnerTitre': 'Abbandonare questa scheda?',
@@ -874,8 +876,8 @@ export const it: Catalogue = {
   'cf.olicoAide2': 'La conservazione su supporto modificabile è autorizzata a condizione che procedimenti tecnici garantiscano l’integrità dei dati. La catena di impronte lo fa; questi due documenti permettono di dimostrarlo.',
   'cf.attestationTitre': 'Attestazione d’integrità',
   'cf.attestationDesc': 'Stato della catena, impronta di testa, perimetro coperto — e ciò che l’attestazione non prova. Da consegnare al vostro fiduciario o a un revisore.',
-  'cf.archiveTitre': 'Archivio legale ed esportazione di reversibilità',
-  'cf.archiveDesc': 'Dieci anni di documenti in JSON (esatto) e in CSV (apribile in un foglio di calcolo, importabile altrove), con un manifesto di impronte. I vostri dati non sono trattenuti da alcun formato.',
+  'cf.archiveDansRapports': 'Si scarica in Rapporti → Archiviazione legale, aperto a tutti i ruoli, sola lettura compresa: dieci anni di documenti in JSON e CSV, con un manifesto delle impronte.',
+  'cf.ouvrirRapports': 'Aprire i rapporti',
   'cf.echecTelechargement': 'Il download non è riuscito.',
   'cf.nom': 'Nome',
   'cf.debut': 'Inizio',

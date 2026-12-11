@@ -7,7 +7,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Plus, Trash2, ArrowLeft, Save, UserPlus, AlertTriangle } from 'lucide-react'
 import { invoicesApi, contactsApi, settingsApi } from '@/api/client'
-import { PageHeader, ErrorBanner, LoadingSpinner } from '@/components/ui'
+import { PageHeader, ErrorBanner, LoadingSpinner, ConfirmDialog } from '@/components/ui'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { refusalMessage } from '@/utils/refusal'
 import { QuickContactModal } from '@/components/invoice/QuickContactModal'
 import {
@@ -49,7 +50,7 @@ export function EditInvoicePage() {
 
   const {
     register, control, handleSubmit, setValue, reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
@@ -79,6 +80,12 @@ export function EditInvoicePage() {
     })
   }, [invoice, reset])
 
+  // Garde de saisie, comme sur la nouvelle facture : une modification se perdait sans un mot sur un clic dans
+  // le menu ou sur « Retour » (retour sur la 1.6.7-rc3). `isDirty` se mesure par rapport aux valeurs posées par
+  // `reset` au chargement : ouvrir la page et repartir sans rien changer ne demande rien. Appelé AVANT les
+  // retours anticipés plus bas (règle des hooks).
+  const guard = useUnsavedGuard(isDirty)
+
   const { fields, append, remove } = useFieldArray({ control, name: 'lines' })
   const watchedLines     = useWatch({ control, name: 'lines' })
   const watchedContactId = useWatch({ control, name: 'contact_id' })
@@ -107,6 +114,9 @@ export function EditInvoicePage() {
   const save = useMutation({
     mutationFn: (data: FormData) => invoicesApi.update(invoiceId!, data),
     onSuccess: () => {
+      // Désarmer AVANT de naviguer : les modifications sont enregistrées, le garde annoncerait sinon à tort
+      // qu'elles vont être perdues.
+      guard.désarmer()
       qc.invalidateQueries({ queryKey: ['invoice', invoiceId] })
       qc.invalidateQueries({ queryKey: ['invoices'] })
       navigate(`/invoices/${invoiceId}`)
@@ -133,6 +143,16 @@ export function EditInvoicePage() {
 
   return (
     <div>
+      <ConfirmDialog
+        open={guard.blocked}
+        tone="danger"
+        title={t('nf.quitterTitre')}
+        consequences={[t('nf.quitterModifsCons')]}
+        reassurance={t('nf.quitterModifsRassur')}
+        confirmLabel={t('nf.quitterConfirmer')}
+        onConfirm={guard.confirmLeave}
+        onCancel={guard.cancelLeave}
+      />
       {showContactModal && (
         <QuickContactModal
           onClose={() => setShowContactModal(false)}

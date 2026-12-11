@@ -667,6 +667,8 @@ export const de: Catalogue = {
   'nf.documentEnvoye': 'Ein versandtes Dokument wird nicht mehr geändert. Um es zu korrigieren, stornieren Sie es und reaktivieren es als Entwurf, oder stellen Sie eine Gutschrift aus.',
   'nf.modifierFacture': 'Rechnung {numero} bearbeiten',
   'nf.modifierOffre': 'Offerte {numero} bearbeiten',
+  'nf.quitterModifsCons': 'Ihre Änderungen sind nicht gespeichert: sie gehen verloren. Die Rechnung bleibt so, wie sie vor dem Öffnen dieser Seite war.',
+  'nf.quitterModifsRassur': 'Bleiben Sie auf der Seite und klicken Sie auf «Änderungen speichern», um sie zu behalten.',
 
   // ─── Fiche contact ───
   'co.abandonnerTitre': 'Diese Erfassung verwerfen?',
@@ -875,8 +877,8 @@ export const de: Catalogue = {
   'cf.olicoAide2': 'Die Aufbewahrung auf veränderbaren Datenträgern ist zulässig, sofern technische Verfahren die Integrität der Daten sicherstellen. Die Hash-Kette leistet dies; diese beiden Dokumente machen es nachweisbar.',
   'cf.attestationTitre': 'Integritätsbescheinigung',
   'cf.attestationDesc': 'Zustand der Kette, Kopf-Hashwert, abgedeckter Umfang — und was die Bescheinigung nicht beweist. Zur Übergabe an Ihren Treuhänder oder eine Revisionsstelle.',
-  'cf.archiveTitre': 'Gesetzliches Archiv und Reversibilitätsexport',
-  'cf.archiveDesc': 'Zehn Jahre Belege als JSON (exakt) und als CSV (in einer Tabellenkalkulation zu öffnen, anderswo importierbar), mit einem Hash-Manifest. Ihre Daten werden von keinem Format festgehalten.',
+  'cf.archiveDansRapports': 'Sie wird unter Berichte → Gesetzliche Archivierung heruntergeladen, für alle Rollen zugänglich, auch nur lesend: zehn Jahre Belege in JSON und CSV, mit einem Prüfsummen-Manifest.',
+  'cf.ouvrirRapports': 'Berichte öffnen',
   'cf.echecTelechargement': 'Der Download ist fehlgeschlagen.',
   'cf.nom': 'Name',
   'cf.debut': 'Beginn',

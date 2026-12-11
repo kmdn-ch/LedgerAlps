@@ -9,6 +9,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
+### Corrigé — retours sur la 1.6.7-rc3
+
+- **Modifier une facture, puis quitter, perdait les modifications sans un mot.** La garde « Quitter cette page ? » ne protégeait que la création d'une facture (et le Journal, les Achats) ; la page de modification n'en a jamais eu. Elle l'a maintenant, avec son propre texte — la facture reste telle qu'elle était, seules les modifications seraient perdues. Elle ne demande rien si rien n'a changé, et se tait après « Enregistrer les modifications ». Vérifié dans un navigateur : sans changement on repart sans question ; après une saisie au clavier, la fenêtre apparaît ; « Annuler » garde la saisie ; l'enregistrement passe sans fausse alerte.
+- **L'archive légale avait deux boutons, sous deux noms.** « Archive légale ZIP » (Rapports) et « Archive légale et export de réversibilité » (Paramètres → Maintenance → Conformité) téléchargeaient le même fichier. Le bouton reste dans Rapports, ouvert à tous les rôles, lecture seule comprise — Maintenance ne l'est pas, une fiduciaire en lecture seule y perdrait l'accès. Conformité renvoie vers Rapports par un lien.
+
 ### Sécurité — Go 1.26.12 et `golang.org/x/net` 0.64
 
 - La veille de vulnérabilités (govulncheck) signale cinq failles **atteignables par notre code** : GO-2026-7037, 7039, 7049, 7051 et 7052, dans `net/http` et `mime/multipart` de Go 1.26.11 (corrigées en 1.26.12) et dans `golang.org/x/net` 0.62 (corrigées en 0.64). Les chemins passent par la vérification de mise à jour (`updatecheck`) et l'export de l'archive légale. La toolchain de publication passe en Go 1.26.12, `x/net` en 0.64.0 (avec `x/crypto` 0.60.0, qu'il requiert).

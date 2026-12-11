@@ -15,7 +15,8 @@ import {
   Lock, LockOpen, CalendarRange, Plus, Loader2, FileCheck2,
   Download, AlertTriangle, X,
 } from 'lucide-react'
-import { fiscalYearsApi, auditApi, exportApi, downloadBlob } from '@/api/client'
+import { Link } from 'react-router-dom'
+import { fiscalYearsApi, auditApi, downloadBlob } from '@/api/client'
 import { SectionTitle, LoadingSpinner, ErrorBanner } from '@/components/ui'
 import { formatDate } from '@/utils'
 import type { FiscalYear } from '@/types'
@@ -164,13 +165,23 @@ export function CompliancePanel() {
             filename="attestation"
             fetcher={() => auditApi.attestation()}
           />
-          <DownloadRow
-            icon={Download}
-            title={t('cf.archiveTitre')}
-            description={t('cf.archiveDesc')}
-            filename="archive"
-            fetcher={() => exportApi.legalArchive()}
-          />
+          {/* L'archive légale ne se télécharge qu'à UN endroit : Rapports → Archivage légal. Elle avait ici
+              un second bouton, sous un autre nom, qui appelait le même service (retour sur la 1.6.7-rc3).
+              Rapports est ouvert à tous les rôles, lecture seule comprise ; Maintenance ne l'est pas. */}
+          <div className="rounded-md border border-neutral-200 px-4 py-3 text-sm">
+            <div className="flex items-start gap-2">
+              <Download size={16} className="mt-0.5 flex-shrink-0 text-alpine-500" />
+              <div>
+                <p className="font-medium">{t('rp.archiveZIP')}</p>
+                <p className="text-alpine-600 mt-0.5">
+                  {t('cf.archiveDansRapports')}{' '}
+                  <Link to="/reports" className="underline decoration-alpine-300 hover:decoration-alpine-600">
+                    {t('cf.ouvrirRapports')}
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Produire une attestation sans pouvoir la vérifier revient à
