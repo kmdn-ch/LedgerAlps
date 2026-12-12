@@ -15,6 +15,7 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
   push:
+    branches: [main, test]
     # Validate the watcher itself whenever it or the registry changes.
     paths:
       - "compliance/sources.json"
@@ -123,10 +124,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Compliance: monitored source changed"
-          # Reuse the open issue if one exists, so a long-unhandled change does
-          # not spawn a new issue every week.
-          NUM=$(gh issue list --state open --label compliance \
-                  --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          # Ensure the compliance label exists so issue creation never falls back
+          # to an unlabeled duplicate that subsequent searches cannot find.
+          gh label create compliance \
+            --color "fbca04" \
+            --description "Veille légale et conformité (Fedlex, SIX, EUR-Lex)" \
+            --force || true
+
+          # Reuse any open issue matching the exact title (with or without label),
+          # avoiding GitHub search indexing lag and preventing duplicate issues.
+          NUM=$(gh issue list --state open --limit 50 --json number,title \
+                  --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
           BODY="A source LedgerAlps compliance depends on has changed.
 
           $REPORT
@@ -142,6 +150,7 @@ jobs:
           _Opened automatically by Compliance Watch (run ${{ github.run_id }})._"
 
           if [ -n "$NUM" ]; then
+            gh issue edit "$NUM" --add-label compliance || true
             gh issue comment "$NUM" --body "$BODY"
           else
             gh issue create --title "$TITLE" --body "$BODY" \

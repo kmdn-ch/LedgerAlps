@@ -7,6 +7,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+### Outillage & veille légale
+
+- **Veille légale (`compliance-watch.yml`) :** création automatique du label `compliance`, recherche d'issue existante par titre exact (avec ou sans label) pour éliminer les issues doublons, et limitation du déclencheur `push` aux branches `main` et `test` (les tags ne relancent plus la veille).
+- **Code des obligations (`compliance/sources.json`) :** empreinte mise à jour sur la 102ᵉ consolidation (`2029-01-01`, `506e193f`) après vérification du texte officiel Fedlex (`RO 2026 663`, *Loi fédérale sur les notifications d'actes le week-end et les jours fériés*) : seuls les art. 78, 132 et 1081 CO sont modifiés, sans incidence sur la comptabilité (art. 957–963 CO).
+
 ---
 
 ## [1.6.7] — 2026-12-12
