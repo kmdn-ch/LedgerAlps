@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+### Dépendances — modules Go (Dependabot #35)
+
+- Mineures : `golang.org/x/image` `0.47.0 → 0.48.0`, `golang.org/x/sys` `0.50.0 → 0.51.0`. Suite complète et tests de compatibilité de base chiffrée vérifiés.
+
 ### Outillage & veille légale
 
 - **Veille légale (`compliance-watch.yml`) :** création automatique du label `compliance`, recherche d'issue existante par titre exact (avec ou sans label) pour éliminer les issues doublons, et limitation du déclencheur `push` aux branches `main` et `test` (les tags ne relancent plus la veille).
