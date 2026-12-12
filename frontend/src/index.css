@@ -1,6 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* ─── Thème LedgerAlps (migré depuis tailwind.config.js en Tailwind v4) ───── */
+@theme {
+  /* Palette LedgerAlps — alpestre, neutre, professionnel */
+  --color-alpine-50:  #f0f4f8;
+  --color-alpine-100: #d9e2ec;
+  --color-alpine-200: #bcccdc;
+  --color-alpine-300: #9fb3c8;
+  --color-alpine-400: #829ab1;
+  --color-alpine-500: #627d98;
+  --color-alpine-600: #486581;
+  --color-alpine-700: #334e68;
+  --color-alpine-800: #243b53;
+  --color-alpine-900: #102a43;
+  --color-alpine-950: #0a1929;
+
+  --color-accent-50:  #fff8f0;
+  --color-accent-100: #ffefd9;
+  --color-accent-200: #ffdbb0;
+  --color-accent-300: #ffc278;
+  --color-accent-400: #ff9f3d;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea6c0a;
+  --color-accent-700: #c2570b;
+  --color-accent-800: #9a4510;
+  --color-accent-900: #7c3a12;
+
+  /* Palette dédiée à l'écran de connexion (pas de rouge — réservé au drapeau) */
+  --color-brand-orange:      #FF6B1A;
+  --color-brand-orangeHover: #E85A0D;
+  --color-brand-navyBg:      #090F18;
+  --color-brand-navyCard:    #111C2D;
+  --color-brand-navyBorder:  #1E2D42;
+  --color-brand-navyInput:   #162338;
+
+  --color-success-100: #dcfce7;
+  --color-success-500: #22c55e;
+  --color-success-700: #15803d;
+
+  --color-danger-100: #fee2e2;
+  --color-danger-500: #ef4444;
+  --color-danger-700: #b91c1c;
+
+  --color-warning-100: #fef3c7;
+  --color-warning-500: #f59e0b;
+  --color-warning-700: #b45309;
+
+  /* Polices système uniquement : zéro ressource externe (CSP) */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Rayons et ombres LedgerAlps */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  --shadow-card: 0 1px 3px 0 rgba(16, 42, 67, .08), 0 1px 2px -1px rgba(16, 42, 67, .06);
+  --shadow-modal: 0 20px 60px -10px rgba(16, 42, 67, .25);
+}
 
 @layer base {
   :root {
@@ -15,7 +73,16 @@
     --color-primary:  #334e68;
   }
 
-  * { @apply border-alpine-200; }
+  *, ::before, ::after {
+    border-color: var(--color-alpine-200);
+  }
+
+  /* Tailwind v4 retire cursor: pointer par défaut sur <button> ; on conserve
+     le comportement v3 pour tous les boutons interactifs. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 
   body {
     @apply bg-alpine-50 text-alpine-900 font-sans antialiased;
@@ -27,30 +94,36 @@
 
 @layer components {
   /* ─── Buttons ─────────────────────────────────────────────────────────── */
-  .btn {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost,
+  .btn-sm {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md
            transition-all duration-150 focus-visible:outline-none
            focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2
            disabled:opacity-50 disabled:cursor-not-allowed select-none;
   }
   .btn-primary {
-    @apply btn bg-alpine-800 text-white hover:bg-alpine-900 active:scale-[0.98]
+    @apply bg-alpine-800 text-white hover:bg-alpine-900 active:scale-[0.98]
            shadow-sm;
   }
   .btn-secondary {
-    @apply btn bg-white text-alpine-800 border border-alpine-200
+    @apply bg-white text-alpine-800 border border-alpine-200
            hover:bg-alpine-50 active:scale-[0.98] shadow-card;
   }
   .btn-danger {
-    @apply btn bg-danger-500 text-white hover:bg-danger-700 active:scale-[0.98];
+    @apply bg-danger-500 text-white hover:bg-danger-700 active:scale-[0.98];
   }
   .btn-ghost {
-    @apply btn text-alpine-600 hover:bg-alpine-100 hover:text-alpine-900;
+    @apply text-alpine-600 hover:bg-alpine-100 hover:text-alpine-900;
   }
-  .btn-sm { @apply btn text-xs px-3 py-1.5; }
+  .btn-sm { @apply text-xs px-3 py-1.5; }
 
   /* ─── Cards ───────────────────────────────────────────────────────────── */
-  .card {
+  .card,
+  .stat-card {
     @apply bg-white rounded-xl border border-alpine-200 shadow-card;
   }
   .card-header {
@@ -69,8 +142,9 @@
   .card-footer { @apply px-6 py-4 border-t border-alpine-100 bg-alpine-50/50 rounded-b-xl; }
 
   /* ─── Form controls ───────────────────────────────────────────────────── */
-  .input {
-    @apply w-full px-3 py-2 text-sm bg-white border border-alpine-200 rounded
+  .input,
+  .select {
+    @apply w-full px-3 py-2 text-sm bg-white border border-alpine-200 rounded-md
            text-alpine-900 placeholder:text-alpine-400
            focus:outline-none focus:ring-2 focus:ring-accent-500/40 focus:border-accent-500
            disabled:bg-alpine-50 disabled:cursor-not-allowed
@@ -81,7 +155,7 @@
   }
   .input-error  { @apply border-danger-500 focus:ring-danger-500/40; }
   .error-msg    { @apply text-xs text-danger-500 mt-1; }
-  .select       { @apply input appearance-none cursor-pointer; }
+  .select       { @apply appearance-none cursor-pointer; }
 
   /* ─── Table ───────────────────────────────────────────────────────────── */
   .table-wrapper { @apply overflow-x-auto rounded-xl border border-alpine-200; }
@@ -111,19 +185,25 @@
   .table tbody tr:last-child td { @apply first:rounded-bl-xl last:rounded-br-xl; }
 
   /* ─── Badges ──────────────────────────────────────────────────────────── */
-  .badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold;
+  .badge,
+  .badge-draft,
+  .badge-sent,
+  .badge-paid,
+  .badge-overdue,
+  .badge-cancelled,
+  .badge-archived {
+    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold;
   }
-  .badge-draft    { @apply badge bg-alpine-100  text-alpine-700; }
-  .badge-sent     { @apply badge bg-accent-100  text-accent-700; }
-  .badge-paid     { @apply badge bg-success-100 text-success-700; }
-  .badge-overdue  { @apply badge bg-danger-100  text-danger-700; }
-  .badge-cancelled{ @apply badge bg-alpine-100  text-alpine-500 line-through; }
-  .badge-archived { @apply badge bg-alpine-100  text-alpine-500; }
+  .badge-draft    { @apply bg-alpine-100  text-alpine-700; }
+  .badge-sent     { @apply bg-accent-100  text-accent-700; }
+  .badge-paid     { @apply bg-success-100 text-success-700; }
+  .badge-overdue  { @apply bg-danger-100  text-danger-700; }
+  .badge-cancelled{ @apply bg-alpine-100  text-alpine-500 line-through; }
+  .badge-archived { @apply bg-alpine-100  text-alpine-500; }
 
   /* ─── Stat card ───────────────────────────────────────────────────────── */
   .stat-card {
-    @apply card flex flex-col gap-1 px-6 py-5;
+    @apply flex flex-col gap-1 px-6 py-5;
   }
   .stat-label { @apply text-xs font-medium text-alpine-500 uppercase tracking-wide; }
   .stat-value { @apply text-2xl font-display font-bold text-alpine-900 tabular-nums; }
