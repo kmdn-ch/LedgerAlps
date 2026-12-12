@@ -7,6 +7,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+---
+
+## [1.6.8] — 2026-12-12
+
+Mise à jour majeure des bibliothèques de l'interface (Tailwind CSS 4, Recharts 3, `@hookform/resolvers` 7, `date-fns` 4, `lucide-react` 1.89), lint Go durci (`noctx` en production, `staticcheck` `ST*`/`QF*`) et veille légale corrigée (anti-doublon, CO 2029 vérifié). Aucun calcul comptable ne change.
+
+### À savoir en mettant à jour
+
+- **Aucun changement comptable ni de schéma :** une base chiffrée ou en clair de la 1.6.7 s'ouvre sans migration et reste lisible par la 1.6.7.
+- **Mêmes prérequis navigateur qu'en 1.6.7** — Chrome ou Edge 111, Firefox 114, Safari 16.4 ou plus récent.
+- **Chaque montée majeure du frontend a été vérifiée dans un navigateur** (connexion 2FA, Tableau de bord + graphique Recharts, Ventes + aperçu PDF, Contacts, Journal, Rapports, Paramètres → Maintenance, six formulaires Zod et gardes de saisie, langues FR/DE/EN).
+
 ### Dépendances — montées majeures du frontend
 
 - **Tailwind CSS `3.4.6 → 4.3.5` et `tailwind-merge` `2.6.1 → 3.7.3` (#30).** Migration vers `@tailwindcss/vite` 4.3.5 (suppression de `postcss`, `autoprefixer`, `postcss.config.js` et `tailwind.config.js`, retrait de 66 paquets transitifs). Thème complet (`alpine`, `accent`, `brand`, `success`/`danger`/`warning`, polices système, ombres `card`/`modal`, rayons) transposé dans `@theme` de `frontend/src/index.css`, curseur `pointer` conservé sur les boutons. `npm ls` sans avertissement, construction en 860 ms ; vérifié visuellement et fonctionnellement dans un navigateur sur serveur de bac à sable (connexion palette `brand-*` + 2FA, Tableau de bord + Recharts, Ventes + aperçu PDF, Contacts, Journal, Rapports, Paramètres → Maintenance, nouvelle facture + garde « Quitter cette page ? », langue FR/DE, console sans erreur).
