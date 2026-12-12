@@ -9,6 +9,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ### Dépendances — montées majeures du frontend
 
+- **`date-fns` `3.6.0 → 4.4.0` (#33).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable (formatage des dates FR `dd.MM.yyyy` et EN `dd/MM/yyyy` après changement de langue et rechargement, horodatages d'audit, aperçu PDF, garde de saisie, console sans erreur).
 - **`lucide-react` `0.400.0 → 1.89.0` (#39).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable (connexion 2FA, Tableau de bord, Ventes + aperçu PDF, Contacts, Journal, Rapports, Paramètres → Maintenance, nouvelle facture + garde « Quitter cette page ? », langue FR/DE conservée après rechargement, icônes SVG rendues, console sans erreur).
 
 ### Dépendances — modules Go (Dependabot #35)
