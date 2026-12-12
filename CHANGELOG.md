@@ -9,6 +9,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ### Dépendances — montées majeures du frontend
 
+- **`@hookform/resolvers` `5.9.2 → 7.0.12` (#40).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable sur les six formulaires Zod (`LoginPage`, `NewContactModal`, `ContactDetailPage`, `EditInvoicePage`, `NewInvoicePage`, `SettingsPage` : erreurs de validation traduites, enregistrements valides et gardes « Quitter cette page ? »), aperçu PDF, Maintenance, persistance langue FR/DE, console sans erreur.
 - **`date-fns` `3.6.0 → 4.4.0` (#33).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable (formatage des dates FR `dd.MM.yyyy` et EN `dd/MM/yyyy` après changement de langue et rechargement, horodatages d'audit, aperçu PDF, garde de saisie, console sans erreur).
 - **`lucide-react` `0.400.0 → 1.89.0` (#39).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable (connexion 2FA, Tableau de bord, Ventes + aperçu PDF, Contacts, Journal, Rapports, Paramètres → Maintenance, nouvelle facture + garde « Quitter cette page ? », langue FR/DE conservée après rechargement, icônes SVG rendues, console sans erreur).
 
