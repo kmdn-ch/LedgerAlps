@@ -244,9 +244,12 @@ gardées sur un NAS ou une clé USB.
 <details>
 <summary><b>Puis-je l'utiliser à plusieurs ?</b></summary>
 
-Un seul compte pour l'instant. La gestion multi-utilisateurs avec rôles — dont un
-accès en lecture seule pour votre fiduciaire — est
-[planifiée](ROADMAP.md#9--multi-utilisateurs--permissions).
+Oui, sur le même poste : LedgerAlps gère plusieurs comptes avec trois rôles —
+**administrateur** (logiciel et accès), **comptable** (livres, facturation,
+clôture et sauvegardes) et **lecture seule** (consultation et exports, par
+exemple pour votre fiduciaire), avec second facteur (TOTP) exigé pour les deux
+premiers. Comme LedgerAlps n'écoute que sur votre machine (`127.0.0.1`), l'accès
+se fait localement. Détail complet dans [docs/DROITS.md](docs/DROITS.md).
 </details>
 
 <details>

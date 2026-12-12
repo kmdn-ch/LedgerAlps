@@ -673,8 +673,8 @@ func nullIfEmpty(s string) *string {
 	return &s
 }
 
-// isUniqueViolation reports whether err is a unique-constraint failure on
-// either supported driver (modernc SQLite and pgx surface different texts).
+// isUniqueViolation reports whether err is a unique-constraint failure
+// (ncruces/go-sqlite3 surfaces "UNIQUE constraint failed"; legacy pgx texts kept defensively).
 func isUniqueViolation(err error) bool {
 	if err == nil {
 		return false

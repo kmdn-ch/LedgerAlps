@@ -5,7 +5,7 @@
 | Outil | Version | Pour |
 |---|---|---|
 | Go | 1.26+ (voir `go.mod`) | Serveur, CLI, lanceur |
-| Node.js | 20+ | Frontend React |
+| Node.js | 20.19+ ou 22.12+ (exigé par Vite 8) | Frontend React |
 | Python | 3.12+ (bibliothèque standard seule) | Veille de conformité |
 | NSIS | 3.13 (épinglée en CI) | Installeur Windows — **optionnel**, la CI s'en charge |
 
@@ -85,8 +85,9 @@ touché au code, la réponse est de la monter au dernier correctif de la ligne :
 go mod edit -go=1.26.N && go mod tidy && go test ./...
 ```
 
-Dependabot ne surveille ici que npm : sans ce contrôle, rien ne signale le
-serveur.
+Dependabot surveille les modules Go, npm et les actions GitHub, mais pas la
+directive `go` de `go.mod` (la bibliothèque standard) : sans `govulncheck`,
+une faille de la stdlib ne remonte pas.
 
 **Piège.** Après une mise à jour de Go sur le poste, recompilez `govulncheck`
 (`go install` ci-dessus). Compilé avec l'ancienne version, il échoue sur les
@@ -124,7 +125,7 @@ même version :
 ```bash
 make build-windows && make build-frontend
 cd infrastructure/windows
-makensis /DVERSION=1.3.15 installer.nsi
+makensis /DVERSION=1.6.8 installer.nsi
 ```
 
 ⚠️ **`installer.nsi` doit conserver son BOM UTF-8.** NSIS ne lit un script en

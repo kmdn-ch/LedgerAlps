@@ -500,10 +500,9 @@ protection est donc élevé, et des primitives modernes avec un facteur de trava
 > juridique, ni une certification : votre conformité dépend aussi de l'usage que
 > vous faites de ces sauvegardes.
 
-> Le chiffrement de la base elle-même (au repos, en fonctionnement) n'est pas
-> disponible : il exigerait SQLCipher, une bibliothèque C, donc l'abandon de la
-> compilation croisée et du binaire unique. Voir la [roadmap](../ROADMAP.md).
-> En attendant, sur un poste mobile, chiffrez le disque (BitLocker, LUKS).
+> Pour le chiffrement de la base de données elle-même au repos (VFS adiantum en
+> Go pur, sans SQLCipher), voir [Chiffrement de la base](#chiffrement-de-la-base)
+> ci-dessus.
 
 ## Vérification de mise à jour
 

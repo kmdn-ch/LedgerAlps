@@ -52,9 +52,10 @@ function saveDismissed(map: Record<string, string>) {
   }
 }
 
-// tailwind.config.js ne définit que les nuances 100/500/700 pour danger et
-// warning : une classe comme bg-danger-100 n'émettrait aucun CSS et la bannière
-// s'afficherait sans couleur — le pire des défauts pour un avertissement.
+// Le bloc @theme de src/index.css (Tailwind v4) ne définit que les nuances
+// 100/500/700 pour danger et warning : une autre nuance (ex. bg-danger-50)
+// n'émettrait aucun CSS et la bannière s'afficherait sans couleur — le pire
+// des défauts pour un avertissement.
 const STYLES = {
   critical: {
     wrap: 'border-danger-500 bg-danger-100 text-danger-700',

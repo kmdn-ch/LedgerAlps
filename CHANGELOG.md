@@ -13,6 +13,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 - **Vérification strictement passive, sans action ni agrandissement de surface d'attaque :** réutilise le contrôle existant en lecture seule (`GET /api/v1/compliance/update-check`, sans paramètre, mis en cache 24 h côté serveur vers l'URL publique figée de GitHub `releases/latest`, désactivable par `update_check: false`). Aucun bouton ni requête forcée ajouté ; le champ `up_to_date` distingue honnêtement « à jour », « mise à jour disponible », build locale `dev`, hors ligne et vérification désactivée.
 - Vérifié dans un navigateur sur serveur de bac à sable sur les deux cas (`v1.6.8` à jour en FR et DE, puis `v1.6.7` avec mise à jour `v1.6.8` disponible) : écran de connexion, barre latérale, bandeau de mise à jour et Diagnostic, zéro erreur console ni réseau.
 
+### Documentation & nettoyage des références de versions
+
+- **ROADMAP point 16 validé (`✅`)** : montée `react-router` v6 → v7 et `zod` 4 (`react-router-dom` 7.18, `zod` 4.6, `@hookform/resolvers` 7).
+- **Mise à jour des mentions de versions et d'outillage périmées** dans la documentation et les commentaires du code : React 19 (`updatecheck`), `@theme` Tailwind v4 (`ComplianceBanner`, `LoginPage`), Node.js `20.19+ / 22.12+` exigé par Vite 8 et couverture Dependabot (`docs/DEVELOPMENT.md`, `.github/workflows/vulncheck.yml`), exemples de version NSIS (`1.6.8`), suppression des références résiduelles à `tailwind.config.js`, `modernc`, Pydantic et FastAPI.
+- **Correction de deux passages documentaires obsolètes** : FAQ multi-utilisateurs dans `README.md` (trois rôles et second facteur livrés, sur le même poste) et retrait de l'encart contradictoire sur le chiffrement de la base en fin de section dans `docs/PRODUCTION.md`.
+
 ---
 
 ## [1.6.8] — 2026-12-12

@@ -69,7 +69,7 @@ Une fonctionnalité entre si, sans elle, une facture suisse serait non conforme 
 | 13c | Traçabilité : couverture du journal, attestation vérifiable | ✅ |
 | 13d | Retirer une facture de la liste des paiements | ✅ |
 | 15 | Trouver ses marques : mise en route, statut TVA | ✅ |
-| 16 | Montée react-router v6 → v7 (et zod 4) | 🔎 à valider |
+| 16 | Montée react-router v6 → v7 (et zod 4) | ✅ |
 | 17 | Correctifs d'audit reportés (1.6.3) | ✅ |
 | 18 | Audit brutal : correctifs (1.6.5) | ✅ |
 | 19 | Audit 9 : correctifs (1.6.6) | ✅ |
@@ -175,10 +175,8 @@ logotype revectorisé aux couleurs officielles (RS 232.21).
 
 **16 — Montée react-router v6 → v7 (et zod 4).** `npm audit` signalait une
 redirection ouverte (CVE-2025-68470) sur `react-router-dom` 6.30.3 et un avis sur
-`zod` 3. Faits en 1.6.5 : `react-router-dom` 7.18, `zod` 4.6 et
-`@hookform/resolvers` 5, `npm audit` à zéro avis. Revalidés écran par écran dans un
-navigateur (session, navigation, garde de saisie, connexion, factures, réglages,
-contacts). *Reste* : la validation par le propriétaire.
+`zod` 3. Livrés en 1.6.5 puis tenus à jour (`react-router-dom` 7.18, `zod` 4.6,
+`@hookform/resolvers` 7 en 1.6.8), `npm audit` à zéro avis, validés en navigateur.
 
 **17 — Correctifs d'audit reportés (1.6.3).** Les constats des audits 5 et 6 laissés de côté en 1.6.2 :
 secrets, lanceur, installeur, adresse du destinataire contrôlée côté serveur. Mise à jour de

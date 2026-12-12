@@ -4,8 +4,9 @@
 //
 // La MISE EN PAGE est celle du gabarit validé : deux panneaux, l'un qui porte
 // la marque et ce que le produit garantit, l'autre qui demande les
-// identifiants. Les couleurs sont ses couleurs exactes (`brand.*` dans la
-// configuration Tailwind), et non une approximation avec la palette du reste
+// identifiants. Les couleurs sont ses couleurs exactes (`--color-brand-*`
+// dans `@theme` de `src/index.css`, Tailwind v4), et non une approximation
+// avec la palette du reste
 // de l'application.
 //
 // Trois choses du gabarit n'ont PAS été reprises, et chacune pour une raison :

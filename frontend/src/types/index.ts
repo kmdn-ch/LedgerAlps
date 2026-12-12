@@ -1,4 +1,4 @@
-// LedgerAlps — Types TypeScript (miroir des schémas Pydantic backend)
+// LedgerAlps — Types TypeScript (miroir des modèles Go du backend)
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 export interface User {

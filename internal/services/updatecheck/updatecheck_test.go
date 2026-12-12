@@ -154,8 +154,8 @@ func TestIsNewer(t *testing.T) {
 }
 
 // Une adresse de publication vient du RESEAU et finit dans un attribut href.
-// React 18 avertit sur « javascript: » mais le rend tout de meme -- le blocage
-// n'arrive qu'en React 19. La garde doit donc etre ici.
+// Meme si React 19 bloque « javascript: », la garde reste cote serveur en
+// defense en profondeur (et couvre aussi « data: », « file: » et « http: »).
 func TestUneAdresseDePublicationDouteuseNEstPasRendue(t *testing.T) {
 	douteuses := map[string]string{
 		"javascript:alert(1)":               "schema javascript",

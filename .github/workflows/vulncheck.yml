@@ -11,8 +11,10 @@ name: Vulnérabilités
 #
 # Rien ne l'a signale, pour deux raisons independantes :
 #
-#   - Dependabot ne surveille ici que npm. Les 14 alertes que GitHub affichait
-#     ne disaient rien du serveur, qui est pourtant le produit.
+#   - A l'epoque, Dependabot ne surveillait ici que npm (etendu depuis a
+#     gomod et github-actions, mais sans la directive `go` de go.mod). Les
+#     14 alertes que GitHub affichait ne disaient rien du serveur, qui est
+#     pourtant le produit.
 #   - Aucun job n'executait govulncheck. golangci-lint et deadcode lisent le
 #     code ; aucun ne confronte la toolchain et les modules a la base des
 #     vulnerabilites connues.

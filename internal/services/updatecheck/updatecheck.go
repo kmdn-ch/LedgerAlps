@@ -157,10 +157,9 @@ func (c *Checker) Check(ctx context.Context, currentVersion string) Result {
 	}
 
 	res.LatestVersion = latest.TagName
-	// Cette URL vient du reseau et finit dans un attribut href. React 18
-	// avertit sur un href en « javascript: » mais le rend tout de meme --
-	// le blocage n'arrive qu'en React 19. On n'accepte donc que https, et
-	// seulement vers l'hote de publication.
+	// Cette URL vient du reseau et finit dans un attribut href. Meme si
+	// React 19 bloque « javascript: », la garde reste cote serveur en
+	// defense en profondeur : on n'accepte que https avec un hote non vide.
 	//
 	// Meme raisonnement que scripts/compliance_watch.py, qui valide deja le
 	// schema de ses sources : « la garde coute deux lignes et ferme la
