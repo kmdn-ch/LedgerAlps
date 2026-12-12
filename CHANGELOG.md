@@ -7,6 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+### Dépendances — montées majeures du frontend
+
+- **`lucide-react` `0.400.0 → 1.89.0` (#39).** `npm ls` sans avertissement, typage et construction verts ; vérifié dans un navigateur sur serveur de bac à sable (connexion 2FA, Tableau de bord, Ventes + aperçu PDF, Contacts, Journal, Rapports, Paramètres → Maintenance, nouvelle facture + garde « Quitter cette page ? », langue FR/DE conservée après rechargement, icônes SVG rendues, console sans erreur).
+
 ### Dépendances — modules Go (Dependabot #35)
 
 - Mineures : `golang.org/x/image` `0.47.0 → 0.48.0`, `golang.org/x/sys` `0.50.0 → 0.51.0`. Suite complète et tests de compatibilité de base chiffrée vérifiés.
