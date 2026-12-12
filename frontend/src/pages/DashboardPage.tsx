@@ -144,9 +144,13 @@ export function DashboardPage() {
                          tickFormatter={v => v >= 1000 ? `${(v/1000).toFixed(0)}k` : String(v)} />
                   <Tooltip
                     contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #d9e2ec' }}
-                    formatter={(v: number, name: string) => [
-                      formatCHF(v), t(name === 'ca' ? 'ca.colFacture' : 'ca.colEncaisse')
-                    ]}
+                    formatter={(v, name) => {
+                      const montant = Array.isArray(v) ? v[0] : v
+                      return [
+                        formatCHF(montant ?? 0),
+                        t(name === 'ca' ? 'ca.colFacture' : 'ca.colEncaisse'),
+                      ]
+                    }}
                   />
                   <Area type="monotone" dataKey="ca"   stroke="#334e68" strokeWidth={2}
                         fill="url(#gradCA)"   dot={false} />
