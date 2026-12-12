@@ -7,7 +7,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
-Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
+---
+
+## [1.6.7] — 2026-12-12
+
+Cinq failles de sécurité corrigées dans Go et `golang.org/x/net`, une garde sur chaque page de saisie, et les principales bibliothèques remises à jour (React 19, Vite 8, TypeScript 7, moteur SQLite). Aucun calcul comptable ne change.
+
+### À savoir en mettant à jour
+
+- **La mise à jour est conseillée à tous :** la 1.6.6 est compilée avec une version de Go touchée par ces failles.
+- **L'interface demande un navigateur de 2023 ou plus récent** — Chrome ou Edge 111, Firefox 114, Safari 16.4. La 1.6.6 acceptait des navigateurs de 2020 ; la limite vient de l'outil de construction (Vite 8).
+- **Une base chiffrée s'ouvre sans migration**, et reste lisible par la 1.6.6 (voir « modules Go »).
+- **L'archive légale se télécharge dans Rapports**, et seulement là.
 
 ### Corrigé — retours sur la 1.6.7-rc3
 
@@ -37,12 +48,12 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
 ### Dépendances — frontend (Dependabot #14)
 
-- Mineures et correctifs : `@tanstack/react-query` 5.108, `axios` 1.22, `react-hook-form` 7.92, `react-router-dom` 7.18.7, `autoprefixer` 10.7, `postcss` 8.5. Typage et construction verts en CI ; **pas encore essayé dans un navigateur** — à valider sur la prochaine version candidate.
+- Mineures et correctifs : `@tanstack/react-query` 5.108, `axios` 1.22, `react-hook-form` 7.92, `react-router-dom` 7.18.7, `autoprefixer` 10.7, `postcss` 8.5. Typage et construction verts en CI ; essayé ensuite dans un navigateur, avec les montées majeures ci-dessus.
 
 ### Dépendances — actions GitHub (Dependabot #11)
 
 - Sept actions montent d'une version majeure : `checkout` 7, `setup-go` 7, `setup-node` 7, `setup-python` 7, `upload-artifact` 7, `download-artifact` 8, `goreleaser-action` 7. La chaîne de publication est vérifiée par la répétition de publication avant fusion.
-- `golangci-lint-action` reste en 6.5.2 : la 9 n'installe que golangci-lint v2, qui refuse notre `.golangci.yml` (format v1) ; la PR cassait les deux jobs de lint. Dependabot ne proposera plus sa montée majeure tant que la configuration n'est pas migrée.
+- `golangci-lint-action` a suivi à part, en 9.3 : elle n'installe que golangci-lint v2, qui refusait notre configuration au format v1 (voir « Outillage du dépôt »).
 
 ### Dépendances — modules Go (Dependabot #12)
 
@@ -58,7 +69,7 @@ Aucun changement du logiciel depuis la 1.6.6 : seulement l'outillage du dépôt.
 
 - **Dependabot** surveille chaque lundi les modules Go, les paquets npm du frontend et les actions GitHub, et ouvre des pull requests vers `test` (les mises à jour de sécurité visent `main`). Il ne fusionne rien.
 - **CodeQL** analyse le code Go et TypeScript à chaque poussée sur `main` et `test`, à chaque pull request et chaque mercredi ; les alertes vont dans Security → Code scanning.
-- Les fichiers de configuration et de session des assistants IA (`.claude/`, `CLAUDE.md`, `CLAUDE.local.md`, `.remember/`, `.mcp.json`) sont ignorés par git.
+- Les fichiers de configuration et de session des assistants IA (Claude, Gemini) sont ignorés par git.
 - ROADMAP : points 17, 18 et 19 raccourcis, point 18 coché, diagramme retiré.
 
 ---

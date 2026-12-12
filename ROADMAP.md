@@ -250,6 +250,7 @@ infrastructure) restent délibérément en français : déclarés un par un dans
 
 | Version | Apport principal |
 |---|---|
+| **v1.6.7** | Cinq failles corrigées (Go 1.26.12, `x/net`), garde « Quitter cette page ? » sur chaque page de saisie, bibliothèques de l'interface remises à jour (React 19, Vite 8, TypeScript 7), une seule archive légale |
 | **v1.6.6** | Audits 9 et externe : correctifs. LedgerAlps n'est plus joignable par le réseau (écoute locale, plus de HTTPS), sauvegarde automatique horaire, `install.ps1` supprimé |
 | **v1.6.0** | **Audit 4 : trois défauts comptables critiques corrigés** — déclaration TVA qui ne ventilait jamais par taux, facture rouverte jamais recomptabilisée, adresse client contournable en modification. PostgreSQL refuse clairement plutôt que d'échouer à mi-chemin. Rotation du secret honnête sur tous les modes d'installation. Duplication du formulaire de facture éliminée |
 | **v1.5.9** | Adresse client obligatoire pour la facturation QR, logo d'en-tête agrandi |
