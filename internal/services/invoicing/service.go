@@ -751,9 +751,10 @@ func computeTotals(lines []LineInput) (subtotal, vatAmount, total float64) {
 // nextInvoiceNumber generates FA-2026-0001 (invoice) or OF-2026-0001 (quote) style numbers.
 func (s *Service) nextInvoiceNumber(ctx context.Context, tx *sql.Tx, documentType string, date time.Time) (string, error) {
 	prefix := "FA"
-	if documentType == "quote" {
+	switch documentType {
+	case "quote":
 		prefix = "OF"
-	} else if documentType == "credit_note" {
+	case "credit_note":
 		prefix = "NC"
 	}
 	year := date.Format("2006")

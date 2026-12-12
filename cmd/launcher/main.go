@@ -152,15 +152,17 @@ func serverExe() string {
 
 // openBrowser opens the given URL in the system default browser.
 func openBrowser(url string) {
+	// Contexte non annulé : le navigateur est détaché et doit survivre au lanceur.
+	ctx := context.Background()
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
 		// cmd /c start is more reliable than rundll32 in elevated/installer contexts.
-		cmd = exec.Command("cmd", "/c", "start", "", url)
+		cmd = exec.CommandContext(ctx, "cmd", "/c", "start", "", url)
 	case "darwin":
-		cmd = exec.Command("open", url)
+		cmd = exec.CommandContext(ctx, "open", url)
 	default:
-		cmd = exec.Command("xdg-open", url)
+		cmd = exec.CommandContext(ctx, "xdg-open", url)
 	}
 	_ = cmd.Start()
 }
@@ -218,7 +220,8 @@ func serverEnv(base []string, cfg *config) []string {
 // startServer launches ledgeralps-server.exe with the given config as env vars.
 // Returns the process; the caller should not wait on it.
 func startServer(cfg *config) (*os.Process, error) {
-	cmd := exec.Command(serverExe())
+	// Contexte non annulé : le serveur survit à la fermeture du lanceur (un contexte annulé le tuerait).
+	cmd := exec.CommandContext(context.Background(), serverExe())
 	cmd.Env = serverEnv(os.Environ(), cfg)
 	// Write server logs to AppData\LedgerAlps\server.log
 	logPath := filepath.Join(appDataDir(), "server.log")
@@ -435,7 +438,7 @@ func runReinstallNotification(appURL string) {
 	// Delete the sentinel immediately so a normal re-launch won't re-show it.
 	_ = os.Remove(reinstalledMarkerPath())
 
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		// If we can't serve the page, skip the notification silently.
 		return
@@ -1107,7 +1110,7 @@ type setupRequest struct {
 // page, and blocks until setup is complete (or the wizard server stops).
 func runSetupWizard() {
 	// Pick an available port for the wizard.
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		logFatal("cannot start setup wizard: %v", err)
 	}

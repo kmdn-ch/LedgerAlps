@@ -303,7 +303,7 @@ func csvReadme(l i18n.Lang, files []csvSet) []byte {
 	b.WriteString("Fichiers\n")
 	b.WriteString("--------\n")
 	for _, f := range files {
-		b.WriteString(fmt.Sprintf("  %-24s %7d octets\n", f.name, f.octets))
+		fmt.Fprintf(&b, "  %-24s %7d octets\n", f.name, f.octets)
 	}
 	b.WriteString(t("\nLe journal d'audit (audit_logs) est exporté en entier, quelle que soit la période :\n"))
 	b.WriteString(t("sa chaîne d'empreintes ne se vérifie que continue.\n"))

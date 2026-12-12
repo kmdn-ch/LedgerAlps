@@ -34,7 +34,7 @@ func TestAucuneDateDuJourNeSeLitDansToISOString(t *testing.T) {
 	racine := filepath.Join("..", "..", "frontend", "src")
 	lus := 0
 	_ = filepath.Walk(racine, func(chemin string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !(strings.HasSuffix(chemin, ".ts") || strings.HasSuffix(chemin, ".tsx")) {
+		if err != nil || info.IsDir() || (!strings.HasSuffix(chemin, ".ts") && !strings.HasSuffix(chemin, ".tsx")) {
 			return nil
 		}
 		rel, _ := filepath.Rel(racine, chemin)

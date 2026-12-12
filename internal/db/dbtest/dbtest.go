@@ -22,7 +22,7 @@ func Desarmer(t testing.TB, database *sql.DB) {
 		"trg_journal_lines_no_update_posted",
 		"trg_journal_lines_no_delete_posted",
 	} {
-		if _, err := database.Exec(`DROP TRIGGER IF EXISTS ` + trigger); err != nil {
+		if _, err := database.ExecContext(t.Context(), `DROP TRIGGER IF EXISTS `+trigger); err != nil {
 			t.Fatalf("retirer %s : %v", trigger, err)
 		}
 	}

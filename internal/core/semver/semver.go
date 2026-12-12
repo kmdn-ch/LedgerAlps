@@ -93,5 +93,5 @@ func AuMoins(current, target string) bool {
 		}
 	}
 	// Nombres égaux : la pré-version précède la version.
-	return !(PreRelease(current) && !PreRelease(target))
+	return !PreRelease(current) || PreRelease(target)
 }

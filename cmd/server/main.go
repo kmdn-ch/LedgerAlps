@@ -873,7 +873,8 @@ func relaunch() error {
 	if err != nil {
 		return fmt.Errorf("chemin de l'exécutable: %w", err)
 	}
-	cmd := exec.Command(exe, os.Args[1:]...)
+	// Contexte non annulé : le processus relancé doit survivre à l'arrêt du courant.
+	cmd := exec.CommandContext(context.Background(), exe, os.Args[1:]...)
 	cmd.Env = os.Environ()
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
@@ -102,7 +103,7 @@ func collectYears(database *sql.DB, usePostgres bool) ([]int, error) {
 	for _, q := range tablesRattachables {
 		query := fmt.Sprintf(
 			"SELECT %s FROM %s WHERE fiscal_year_id IS NULL", q.dateCol, q.table)
-		rows, err := database.Query(query)
+		rows, err := database.QueryContext(context.Background(), query)
 		if err != nil {
 			return nil, fmt.Errorf("collect %s: %w", q.table, err)
 		}
@@ -145,10 +146,11 @@ func ensureCalendarYear(database *sql.DB, usePostgres bool, year int) (bool, err
 	jan := fmt.Sprintf("%04d-01-01", year)
 	dec := fmt.Sprintf("%04d-12-31", year)
 
+	ctx := context.Background()
 	var n int
 	checkQ := Rebind(
 		"SELECT COUNT(*) FROM fiscal_years WHERE start_date <= ? AND end_date >= ?", usePostgres)
-	if err := database.QueryRow(checkQ, dec, jan).Scan(&n); err != nil {
+	if err := database.QueryRowContext(ctx, checkQ, dec, jan).Scan(&n); err != nil {
 		return false, fmt.Errorf("check fiscal year %d: %w", year, err)
 	}
 	if n > 0 {
@@ -158,7 +160,7 @@ func ensureCalendarYear(database *sql.DB, usePostgres bool, year int) (bool, err
 	insertQ := Rebind(`
 		INSERT INTO fiscal_years (id, name, start_date, end_date, is_closed)
 		VALUES (?, ?, ?, ?, 0)`, usePostgres)
-	if _, err := database.Exec(insertQ, NewID(), fmt.Sprintf("%d", year), jan, dec); err != nil {
+	if _, err := database.ExecContext(ctx, insertQ, NewID(), fmt.Sprintf("%d", year), jan, dec); err != nil {
 		return false, fmt.Errorf("create fiscal year %d: %w", year, err)
 	}
 	return true, nil
@@ -186,7 +188,7 @@ func attachOrphans(database *sql.DB, usePostgres bool, table, dateCol string) (i
 		)
 		WHERE fiscal_year_id IS NULL`, table, table, dateCol, table, dateCol), usePostgres)
 
-	res, err := database.Exec(q)
+	res, err := database.ExecContext(context.Background(), q)
 	if err != nil {
 		return 0, fmt.Errorf("attach %s: %w", table, err)
 	}
@@ -221,7 +223,7 @@ func BackfillInvoiceRecipients(database *sql.DB, usePostgres bool) error {
 		    recipient_backfilled  = 1
 		WHERE recipient_name IS NULL OR recipient_name = ''`, usePostgres)
 
-	res, err := database.Exec(q)
+	res, err := database.ExecContext(context.Background(), q)
 	if err != nil {
 		return fmt.Errorf("backfill invoice recipients: %w", err)
 	}
@@ -321,7 +323,7 @@ func BackfillSupplierReversalMarkers(database *sql.DB, usePostgres bool) error {
 			updQ := Rebind(
 				`UPDATE journal_entries SET is_reversal = 1, reversal_of_id = ? WHERE id = ?`,
 				usePostgres)
-			if _, err := database.Exec(updQ, trouve, c.id); err != nil {
+			if _, err := database.ExecContext(context.Background(), updQ, trouve, c.id); err != nil {
 				return fmt.Errorf("mark supplier reversal %s: %w", c.id, err)
 			}
 			fixed++
@@ -340,7 +342,7 @@ type legacySupplierReversal struct{ id, description string }
 // collectLegacySupplierReversals rend les écritures d'extourne fournisseur
 // non marquées — celles au libellé caractéristique et à `is_reversal = 0`.
 func collectLegacySupplierReversals(database *sql.DB) ([]legacySupplierReversal, error) {
-	rows, err := database.Query(`
+	rows, err := database.QueryContext(context.Background(), `
 		SELECT id, description FROM journal_entries
 		WHERE is_reversal = 0 AND description LIKE 'Extourne facture fournisseur %'`)
 	if err != nil {
@@ -368,7 +370,7 @@ type supplierOrigine struct{ reference, entryID string }
 // annulée, la référence telle qu'elle a été saisie et l'écriture d'origine
 // que la comptabilisation avait laissée — jamais réécrite par l'annulation.
 func collectCancelledSupplierEntries(database *sql.DB) ([]supplierOrigine, error) {
-	rows, err := database.Query(`
+	rows, err := database.QueryContext(context.Background(), `
 		SELECT supplier_reference, journal_entry_id FROM supplier_invoices
 		WHERE status = 'cancelled' AND journal_entry_id IS NOT NULL`)
 	if err != nil {

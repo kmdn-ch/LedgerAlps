@@ -41,14 +41,11 @@ linters:
         # acceptable pattern for partial struct population
         - unusedwrite
     staticcheck:
-      # En v2, « all » comprend aussi les familles ST (style, ex-stylecheck) et QF (suggestions), que la v1
-      # n'activait pas : elles sont retirées pour garder le périmètre de la v1 (SA + S). SA1019 (API
-      # dépréciée) reste désactivé, comme avant.
+      # En v2, « all » inclut aussi les familles ST (style) et QF (suggestions), désormais activées
+      # sur l'ensemble du dépôt. Seul SA1019 (API dépréciée) reste désactivé.
       checks:
         - all
         - -SA1019
-        - -ST*
-        - -QF*
 
   exclusions:
     generated: lax
@@ -59,11 +56,12 @@ linters:
       - legacy
       - std-error-handling
     rules:
-      # Test files have less strict requirements
+      # Test files have less strict requirements (fixtures SQL / httptest sans contexte)
       - path: _test\.go
         linters:
           - errcheck
           - bodyclose
+          - noctx
       # Migration files are SQL, not Go
       - path: internal/db/migrations
         linters:
@@ -77,17 +75,6 @@ linters:
       - linters:
           - errcheck
         text: Error return value of `.*Rollback` is not checked
-      # Integration tests use http.NewRequest without context (pre-existing pattern)
-      - path: internal/integration/integration_test\.go
-        linters:
-          - noctx
-      # noctx en v2 controle aussi exec.Command, database/sql, net.Listen et httptest.NewRequest, que la v1
-      # ne regardait pas (36 appels a la migration, dont le demarrage du serveur par le lanceur : un contexte
-      # annule y tuerait le processus enfant). Migration a perimetre CONSTANT : seules les requetes HTTP
-      # sortantes restent controlees, comme en v1. Adopter le reste est un chantier a part.
-      - linters:
-          - noctx
-        text: '(os/exec\.Command|database/sql|net\.Listen|httptest\.NewRequest)'
 
 issues:
   max-issues-per-linter: 50

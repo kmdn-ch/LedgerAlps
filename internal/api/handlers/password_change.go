@@ -150,10 +150,10 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 // recordSecurityEvent trace un événement de sécurité sans faire échouer
 // l'action qu'il accompagne : la journalisation ne doit pas devenir un moyen de
 // bloquer un changement de mot de passe.
-func recordSecurityEvent(_ context.Context, database *sql.DB,
+func recordSecurityEvent(ctx context.Context, database *sql.DB,
 	usePostgres bool, eventType, ip, detail string) {
 	q := db.Rebind(`
 		INSERT INTO security_events (id, event_type, ip_address, detail, created_at)
 		VALUES (?, ?, ?, ?, ?)`, usePostgres)
-	_, _ = database.Exec(q, db.NewID(), eventType, ip, detail, time.Now().UTC())
+	_, _ = database.ExecContext(ctx, q, db.NewID(), eventType, ip, detail, time.Now().UTC())
 }

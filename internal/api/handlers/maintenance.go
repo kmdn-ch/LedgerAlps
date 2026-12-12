@@ -585,8 +585,8 @@ func (h *MaintenanceHandler) addQRBillFindings(ctx context.Context, add func(Fin
 		return
 	}
 
-	switch {
-	case iban == "":
+	switch iban {
+	case "":
 		add(Finding{
 			Severity: "warning", Check: "qr_iban_missing", Count: 1,
 			Title:  "Aucun IBAN : vos factures n'auront pas de QR",

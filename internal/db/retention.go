@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
@@ -48,6 +49,7 @@ type RetentionReport struct {
 // ApplyRetention exécute une passe de rétention. Idempotente : une seconde
 // exécution immédiate ne touche rien.
 func ApplyRetention(database *sql.DB, usePostgres bool, now time.Time) (RetentionReport, error) {
+	ctx := context.Background()
 	var rep RetentionReport
 
 	// 1. Retirer l'adresse des événements plus anciens que IPRetention. Le
@@ -58,7 +60,7 @@ func ApplyRetention(database *sql.DB, usePostgres bool, now time.Time) (Retentio
 		SET ip_address = '(anonymisée)'
 		WHERE created_at < ? AND ip_address IS NOT NULL AND ip_address <> '(anonymisée)'`,
 		usePostgres)
-	res, err := database.Exec(anonQ, now.Add(-IPRetention))
+	res, err := database.ExecContext(ctx, anonQ, now.Add(-IPRetention))
 	if err != nil {
 		return rep, fmt.Errorf("anonymise security events: %w", err)
 	}
@@ -68,7 +70,7 @@ func ApplyRetention(database *sql.DB, usePostgres bool, now time.Time) (Retentio
 	//    contiennent alors plus d'adresse ; c'est la ligne elle-même qui n'a
 	//    plus d'utilité.
 	delQ := Rebind(`DELETE FROM security_events WHERE created_at < ?`, usePostgres)
-	res, err = database.Exec(delQ, now.Add(-EventRetention))
+	res, err = database.ExecContext(ctx, delQ, now.Add(-EventRetention))
 	if err != nil {
 		return rep, fmt.Errorf("delete security events: %w", err)
 	}

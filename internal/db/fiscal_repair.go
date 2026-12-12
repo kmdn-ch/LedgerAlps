@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
@@ -35,8 +36,9 @@ func RepairFiscalYearDates(database *sql.DB, usePostgres bool) error {
 	if err != nil {
 		return err
 	}
+	ctx := context.Background()
 	for _, r := range todo {
-		if _, err := database.Exec(
+		if _, err := database.ExecContext(ctx,
 			`UPDATE fiscal_years SET start_date = ?, end_date = ? WHERE id = ?`, r.start, r.end, r.id); err != nil {
 			return fmt.Errorf("réparation de l'exercice %s: %w", r.id, err)
 		}
@@ -53,7 +55,7 @@ type reparation struct{ id, start, end string }
 // Le curseur se ferme par defer : il doit être fermé AVANT les UPDATE, SQLite
 // n'aimant pas un curseur ouvert pendant une écriture.
 func exercicesARepaires(database *sql.DB) ([]reparation, error) {
-	rows, err := database.Query(
+	rows, err := database.QueryContext(context.Background(),
 		`SELECT id, CAST(start_date AS TEXT), CAST(end_date AS TEXT) FROM fiscal_years`)
 	if err != nil {
 		return nil, fmt.Errorf("lecture des exercices: %w", err)

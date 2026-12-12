@@ -112,13 +112,14 @@ func Open(cfg *config.Config) (*sql.DB, error) {
 //
 // Files must follow the naming convention: NNNN_description.up.sql
 func Migrate(database *sql.DB, usePostgres bool) error {
+	ctx := context.Background()
 	// Ensure the migrations tracking table exists (outside the per-migration tx)
 	createTable := `
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version    TEXT PRIMARY KEY,
 			applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)`
-	if _, err := database.Exec(createTable); err != nil {
+	if _, err := database.ExecContext(ctx, createTable); err != nil {
 		return fmt.Errorf("creating schema_migrations: %w", err)
 	}
 
@@ -141,7 +142,7 @@ func Migrate(database *sql.DB, usePostgres bool) error {
 		// Check if already applied (use correct placeholder for DB dialect)
 		checkQ := Rebind("SELECT COUNT(*) FROM schema_migrations WHERE version = ?", usePostgres)
 		var count int
-		if err := database.QueryRow(checkQ, version).Scan(&count); err != nil {
+		if err := database.QueryRowContext(ctx, checkQ, version).Scan(&count); err != nil {
 			return fmt.Errorf("checking migration %s: %w", version, err)
 		}
 		if count > 0 {
@@ -154,18 +155,18 @@ func Migrate(database *sql.DB, usePostgres bool) error {
 		}
 
 		// Apply migration atomically: DDL + schema_migrations record in one transaction
-		tx, err := database.Begin()
+		tx, err := database.BeginTx(ctx, nil)
 		if err != nil {
 			return fmt.Errorf("beginning transaction for migration %s: %w", name, err)
 		}
 
-		if _, err := tx.Exec(string(content)); err != nil {
+		if _, err := tx.ExecContext(ctx, string(content)); err != nil {
 			_ = tx.Rollback()
 			return fmt.Errorf("applying migration %s: %w", name, err)
 		}
 
 		insertQ := Rebind("INSERT INTO schema_migrations(version) VALUES(?)", usePostgres)
-		if _, err := tx.Exec(insertQ, version); err != nil {
+		if _, err := tx.ExecContext(ctx, insertQ, version); err != nil {
 			_ = tx.Rollback()
 			return fmt.Errorf("recording migration %s: %w", version, err)
 		}
