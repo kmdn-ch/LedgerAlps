@@ -1380,4 +1380,12 @@ export const it: Catalogue = {
   'be.clairConseq2': 'La chiave di questo computer viene rimossa: la frase di recupero non servirà più.',
   'be.clairRassure': 'Ora non cambia nulla: la conversione è programmata per il prossimo avvio e potete annullarla fino ad allora.',
   'be.clairConfirmer': 'Tornare in chiaro',
+
+  // ─── Stato della versione (verifica passiva, ramo main) ───
+  'ver.aJour': 'State utilizzando l’ultima versione disponibile ({version})',
+  'ver.aJourCourt': 'Aggiornato (ultima: {version})',
+  'ver.miseAJourDispo': 'Ultima versione disponibile: {version} — aggiornamento disponibile',
+  'ver.derniereDispo': 'Ultima versione disponibile: {version}',
+  'ver.nonVerifiee': 'Ultima versione non verificata (offline o non raggiungibile)',
+  'ver.desactivee': 'Verifica automatica degli aggiornamenti disattivata',
 }

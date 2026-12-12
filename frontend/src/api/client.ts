@@ -615,6 +615,19 @@ export const complianceApi = {
 
 // Vérification de mise à jour — unique appel sortant de LedgerAlps.
 // Désactivable côté serveur (update_check: false) ; ne transmet aucune donnée.
+// Lecture seule publique (comme /health) pour l'écran de connexion : utilise
+// axios directement afin de ne jamais déclencher l'intercepteur de session.
+export interface UpdateCheckResult {
+  current_version: string
+  latest_version?: string
+  update_available: boolean
+  up_to_date: boolean
+  release_url?: string
+  release_notes?: string
+  checked_at?: string
+  enabled: boolean
+}
+
 export const updateApi = {
-  check: () => api.get('/compliance/update-check'),
+  check: () => axios.get<UpdateCheckResult>('/api/v1/compliance/update-check'),
 }

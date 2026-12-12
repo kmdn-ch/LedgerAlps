@@ -16,7 +16,8 @@ import { useQuery } from '@tanstack/react-query'
 import {
   AlertTriangle, ChevronDown, ChevronRight, Download, Info, ShieldAlert, X, ExternalLink,
 } from 'lucide-react'
-import { complianceApi, updateApi } from '@/api/client'
+import { complianceApi } from '@/api/client'
+import { useUpdateStatus } from '@/hooks/useUpdateStatus'
 import { cn } from '@/utils'
 import { useT, useLangue } from '@/i18n/useT'
 import { localeIntl, type Cle } from '@/i18n'
@@ -149,12 +150,7 @@ export function ComplianceBanner() {
 
   // Dernier maillon de la chaîne de conformité : la veille prévient l'équipe,
   // l'équipe publie une version conforme, ceci dit à l'utilisateur de l'installer.
-  const { data: update } = useQuery({
-    queryKey: ['update-check'],
-    queryFn: () => updateApi.check().then((r) => r.data),
-    staleTime: 6 * 60 * 60 * 1000,
-    retry: false,
-  })
+  const { data: update } = useUpdateStatus()
 
   const advisories: Advisory[] = data?.items ?? []
 

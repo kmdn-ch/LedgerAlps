@@ -50,9 +50,14 @@ type Result struct {
 	CurrentVersion  string `json:"current_version"`
 	LatestVersion   string `json:"latest_version,omitempty"`
 	UpdateAvailable bool   `json:"update_available"`
-	ReleaseURL      string `json:"release_url,omitempty"`
-	ReleaseNotes    string `json:"release_notes,omitempty"`
-	CheckedAt       string `json:"checked_at,omitempty"`
+	// UpToDate is true only when both CurrentVersion and LatestVersion parse as
+	// semantic versions and LatestVersion is not newer than CurrentVersion. It
+	// stays false on development builds ("dev"), offline failures, or when
+	// checking is disabled, so the UI never falsely claims to be up to date.
+	UpToDate     bool   `json:"up_to_date"`
+	ReleaseURL   string `json:"release_url,omitempty"`
+	ReleaseNotes string `json:"release_notes,omitempty"`
+	CheckedAt    string `json:"checked_at,omitempty"`
 
 	// Enabled reports whether checking is switched on at all, so the UI can
 	// distinguish "up to date" from "we never looked".
@@ -134,6 +139,10 @@ func (c *Checker) Check(ctx context.Context, currentVersion string) Result {
 	if c.cached != nil && now.Sub(c.fetched) < c.interval {
 		out := *c.cached
 		out.CurrentVersion = currentVersion
+		if out.LatestVersion != "" {
+			out.UpdateAvailable = IsNewer(out.LatestVersion, currentVersion)
+			out.UpToDate = IsUpToDate(out.LatestVersion, currentVersion)
+		}
 		return out
 	}
 
@@ -160,6 +169,7 @@ func (c *Checker) Check(ctx context.Context, currentVersion string) Result {
 	res.ReleaseNotes = latest.Body
 	res.CheckedAt = now.UTC().Format(time.RFC3339)
 	res.UpdateAvailable = IsNewer(latest.TagName, currentVersion)
+	res.UpToDate = IsUpToDate(latest.TagName, currentVersion)
 
 	c.cached, c.fetched = &res, now
 	return res
@@ -214,4 +224,18 @@ func IsNewer(candidate, current string) bool {
 	// Nombres égaux : la version publiée est plus récente que SA pré-version. Qui exécute la
 	// 1.5.0-rc1 n'était jamais invité à passer à la 1.5.0 (audit croisé Gemini, HIGH-26).
 	return semver.PreRelease(current) && !semver.PreRelease(candidate)
+}
+
+// IsUpToDate reports whether current is a valid semantic version at least as
+// recent as candidate (i.e. both parse cleanly and candidate is not newer than
+// current). Development builds ("dev") and missing/invalid versions return
+// false so the interface never falsely tells the user they are up to date.
+func IsUpToDate(candidate, current string) bool {
+	if _, ok := semver.Parse(candidate); !ok {
+		return false
+	}
+	if _, ok := semver.Parse(current); !ok {
+		return false
+	}
+	return !IsNewer(candidate, current)
 }

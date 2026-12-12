@@ -201,3 +201,61 @@ func TestLaVersionPubliéeEstPlusRécenteQueSaPréVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestIsUpToDate(t *testing.T) {
+	for _, c := range []struct {
+		candidate, current string
+		want               bool
+	}{
+		{"v1.6.8", "1.6.8", true},
+		{"v1.6.8", "v1.6.8", true},
+		{"v1.6.8", "1.6.9", true},
+		{"v1.6.8", "1.6.9-rc1", true},
+		{"v1.6.8", "1.6.7", false},
+		{"v1.6.8", "1.6.8-rc1", false}, // une RC n'est pas à jour face à sa finale
+		{"v1.6.8", "dev", false},       // build locale : ne jamais prétendre être à jour
+		{"v1.6.8", "", false},
+		{"", "1.6.8", false}, // hors ligne / inconnu : ne jamais prétendre être à jour
+	} {
+		if got := IsUpToDate(c.candidate, c.current); got != c.want {
+			t.Errorf("IsUpToDate(%q, %q) = %v, want %v", c.candidate, c.current, got, c.want)
+		}
+	}
+}
+
+func TestUpToDateDansResultEtCache(t *testing.T) {
+	srv, calls := stubServer(t, releaseJSON, http.StatusOK)
+	c := New(true, srv.URL, time.Hour)
+
+	// À jour : UpToDate = true, UpdateAvailable = false, LatestVersion = v1.5.0.
+	cur := c.Check(context.Background(), "v1.5.0")
+	if !cur.UpToDate || cur.UpdateAvailable || cur.LatestVersion != "v1.5.0" {
+		t.Errorf("current on v1.5.0: got %+v", cur)
+	}
+	// Même cache, version plus ancienne : doit recalculer UpdateAvailable/UpToDate.
+	old := c.Check(context.Background(), "v1.4.0")
+	if old.UpToDate || !old.UpdateAvailable {
+		t.Errorf("cached check for v1.4.0: got %+v", old)
+	}
+	// Même cache, build dev : jamais UpToDate ni UpdateAvailable.
+	dev := c.Check(context.Background(), "dev")
+	if dev.UpToDate || dev.UpdateAvailable || dev.LatestVersion != "v1.5.0" {
+		t.Errorf("cached check for dev: got %+v", dev)
+	}
+	if *calls != 1 {
+		t.Errorf("expected 1 cached network call, got %d", *calls)
+	}
+
+	// Hors ligne : UpToDate = false.
+	failSrv, _ := stubServer(t, "", http.StatusServiceUnavailable)
+	offline := New(true, failSrv.URL, time.Hour).Check(context.Background(), "v1.5.0")
+	if offline.UpToDate || offline.UpdateAvailable || offline.LatestVersion != "" {
+		t.Errorf("offline check must never claim up_to_date: got %+v", offline)
+	}
+
+	// Désactivé : UpToDate = false.
+	disabled := New(false, srv.URL, time.Hour).Check(context.Background(), "v1.5.0")
+	if disabled.UpToDate || disabled.UpdateAvailable || disabled.Enabled {
+		t.Errorf("disabled check must never claim up_to_date: got %+v", disabled)
+	}
+}

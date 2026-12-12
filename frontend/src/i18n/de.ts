@@ -1381,4 +1381,12 @@ export const de: Catalogue = {
   'be.clairConseq2': 'Der Schlüssel dieses Computers wird entfernt: Die Wiederherstellungsphrase wird nicht mehr gebraucht.',
   'be.clairRassure': 'Jetzt wird nichts geändert: Die Umstellung ist für den nächsten Start vorgemerkt, und Sie können sie bis dahin abbrechen.',
   'be.clairConfirmer': 'Unverschlüsselt zurückkehren',
+
+  // ─── Versionsstatus (passive Prüfung, Branch main) ───
+  'ver.aJour': 'Sie verwenden die neueste verfügbare Version ({version})',
+  'ver.aJourCourt': 'Aktuell (neueste: {version})',
+  'ver.miseAJourDispo': 'Neueste verfügbare Version: {version} — Aktualisierung verfügbar',
+  'ver.derniereDispo': 'Neueste verfügbare Version: {version}',
+  'ver.nonVerifiee': 'Neueste Version nicht geprüft (offline oder nicht erreichbar)',
+  'ver.desactivee': 'Automatische Aktualisierungsprüfung deaktiviert',
 }

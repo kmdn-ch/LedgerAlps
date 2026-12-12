@@ -7,6 +7,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+### Interface — état passif de la dernière version publiée
+
+- **Affichage de la dernière version disponible (`main` / `releases/latest`) et du statut « à jour »** sur l'écran de connexion, dans le pied de la barre latérale (tous les rôles) et dans la carte **Version** de **Paramètres → Maintenance → Diagnostic**, traduit dans les quatre langues (FR/DE/IT/EN).
+- **Vérification strictement passive, sans action ni agrandissement de surface d'attaque :** réutilise le contrôle existant en lecture seule (`GET /api/v1/compliance/update-check`, sans paramètre, mis en cache 24 h côté serveur vers l'URL publique figée de GitHub `releases/latest`, désactivable par `update_check: false`). Aucun bouton ni requête forcée ajouté ; le champ `up_to_date` distingue honnêtement « à jour », « mise à jour disponible », build locale `dev`, hors ligne et vérification désactivée.
+- Vérifié dans un navigateur sur serveur de bac à sable sur les deux cas (`v1.6.8` à jour en FR et DE, puis `v1.6.7` avec mise à jour `v1.6.8` disponible) : écran de connexion, barre latérale, bandeau de mise à jour et Diagnostic, zéro erreur console ni réseau.
+
 ---
 
 ## [1.6.8] — 2026-12-12

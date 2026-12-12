@@ -99,7 +99,7 @@ func (h *ComplianceHandler) ListAdvisories(c *gin.Context) {
 // update_check to false. It transmits no identifiers and no user data.
 func (h *ComplianceHandler) CheckForUpdate(c *gin.Context) {
 	if h.updates == nil {
-		c.JSON(http.StatusOK, gin.H{"enabled": false, "update_available": false})
+		c.JSON(http.StatusOK, gin.H{"enabled": false, "update_available": false, "up_to_date": false})
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)

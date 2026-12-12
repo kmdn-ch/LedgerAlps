@@ -404,6 +404,21 @@ func main() {
 	// depuis une installation censée rester hors ligne (F-03). L'assistant
 	// d'installation a son propre relais et n'en dépend pas.
 
+	// Compliance & vérification passive de mise à jour.
+	//
+	// `/compliance/update-check` est monté sur `v1` (lecture seule avant
+	// connexion) pour que l'écran de connexion affiche lui aussi la dernière
+	// version disponible : aucun paramètre d'entrée, aucune écriture, aucune
+	// donnée métier, et cache serveur de 24 h (succès comme échec) vers l'URL
+	// publique figée de GitHub (`releases/latest`, donc uniquement les releases
+	// finales de `main`). Aucune action n'est déclenchable par l'appelant.
+	//
+	// `/compliance/advisories` reste dans le groupe protégé `api` (il consulte
+	// l'état de chiffrement du disque local).
+	updates := updatecheck.New(cfg.UpdateCheck, updatecheck.DefaultEndpoint, updatecheck.DefaultInterval)
+	cplh := handlers.NewComplianceHandler(updates)
+	v1.GET("/compliance/update-check", cplh.CheckForUpdate)
+
 	// Protected routes — JWT required
 	authorizer := middleware.NewAuthorizer(database, cfg.UsePostgres(), cfg.JWTSecret)
 	api := v1.Group("")
@@ -678,10 +693,7 @@ func main() {
 
 	// Compliance advisories — served from the feed embedded in the binary,
 	// so this works with no network access.
-	updates := updatecheck.New(cfg.UpdateCheck, updatecheck.DefaultEndpoint, updatecheck.DefaultInterval)
-	cplh := handlers.NewComplianceHandler(updates)
 	api.GET("/compliance/advisories", cplh.ListAdvisories)
-	api.GET("/compliance/update-check", cplh.CheckForUpdate)
 
 	// Company settings
 	sh := handlers.NewSettingsHandler(database, cfg.UsePostgres())

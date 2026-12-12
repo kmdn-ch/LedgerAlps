@@ -1380,4 +1380,12 @@ export const en: Catalogue = {
   'be.clairConseq2': 'This computer’s key is removed: the recovery phrase will no longer be needed.',
   'be.clairRassure': 'Nothing changes now: the conversion is scheduled for the next start, and you can cancel it until then.',
   'be.clairConfirmer': 'Go back to unencrypted',
+
+  // ─── Version status (passive check, main branch) ───
+  'ver.aJour': 'You are on the latest available version ({version})',
+  'ver.aJourCourt': 'Up to date (latest: {version})',
+  'ver.miseAJourDispo': 'Latest available version: {version} — update available',
+  'ver.derniereDispo': 'Latest available version: {version}',
+  'ver.nonVerifiee': 'Latest version not checked (offline or unreachable)',
+  'ver.desactivee': 'Automatic update check disabled',
 }

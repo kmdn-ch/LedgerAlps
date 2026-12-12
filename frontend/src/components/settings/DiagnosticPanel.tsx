@@ -20,6 +20,7 @@ import { maintenanceApi } from '@/api/client'
 import { SectionTitle, LoadingSpinner, ErrorBanner } from '@/components/ui'
 import { ClosingRepairDialog } from '@/components/settings/ClosingRepairDialog'
 import { useCanWrite } from '@/hooks/usePermissions'
+import { useUpdateStatus } from '@/hooks/useUpdateStatus'
 import { formatCHF, formatDate } from '@/utils'
 import type { IntegrityReport, IntegrityFinding, FindingRepair, SystemHealth } from '@/types'
 import { useT } from '@/i18n/useT'
@@ -46,6 +47,25 @@ export function DiagnosticPanel() {
     queryKey: ['maintenance', 'health'],
     queryFn:  () => maintenanceApi.health().then(r => r.data),
   })
+  const update = useUpdateStatus()
+
+  const versionStatus = (() => {
+    const u = update.data
+    if (!u) return undefined
+    if (!u.enabled) {
+      return { text: t('ver.desactivee'), tone: 'neutral' as const }
+    }
+    if (!u.latest_version) {
+      return { text: t('ver.nonVerifiee'), tone: 'neutral' as const }
+    }
+    if (u.update_available) {
+      return { text: t('ver.miseAJourDispo', { version: u.latest_version }), tone: 'warn' as const }
+    }
+    if (u.up_to_date) {
+      return { text: t('ver.aJour', { version: u.latest_version }), tone: 'ok' as const }
+    }
+    return { text: t('ver.derniereDispo', { version: u.latest_version }), tone: 'neutral' as const }
+  })()
 
   return (
     <div className="space-y-6">
@@ -177,7 +197,14 @@ export function DiagnosticPanel() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Stat icon={Database} label={t('dg.baseDeDonnees')} value={health.data.database.engine} />
-              <Stat icon={Info}     label={t('dg.version')}       value={health.data.version} />
+              <Stat
+                icon={Info}
+                label={t('dg.version')}
+                value={health.data.version}
+                detail={versionStatus?.text}
+                detailTone={versionStatus?.tone}
+                warn={versionStatus?.tone === 'warn'}
+              />
             </div>
 
             {/* Volumétrie — utile pour juger si une lenteur est normale. */}
@@ -227,9 +254,19 @@ export function DiagnosticPanel() {
 }
 
 
-function Stat({ icon: Icon, label, value, warn }: {
-  icon: typeof Info; label: string; value: string; warn?: boolean
+function Stat({ icon: Icon, label, value, detail, detailTone, warn }: {
+  icon: typeof Info
+  label: string
+  value: string
+  detail?: string
+  detailTone?: 'ok' | 'warn' | 'neutral'
+  warn?: boolean
 }) {
+  const detailClass = detailTone === 'ok'
+    ? 'text-success-700'
+    : detailTone === 'warn'
+      ? 'text-warning-700'
+      : 'text-alpine-500'
   return (
     <div className={`rounded-md border px-3 py-2.5 ${
       warn ? 'border-warning-500 bg-warning-100' : 'border-neutral-200'
@@ -238,6 +275,7 @@ function Stat({ icon: Icon, label, value, warn }: {
         <Icon size={12} /> {label}
       </p>
       <p className="text-sm font-medium">{value}</p>
+      {detail && <p className={`text-xs mt-1 ${detailClass}`}>{detail}</p>}
     </div>
   )
 }

@@ -51,6 +51,7 @@ import { LedgerAlpsLogo } from '@/components/brand/Logo'
 import { SelecteurLangue } from '@/components/brand/SelecteurLangue'
 import { ConseilSecurite } from '@/components/brand/ConseilSecurite'
 import { authApi, healthApi } from '@/api/client'
+import { useUpdateStatus } from '@/hooks/useUpdateStatus'
 import { useAuthStore } from '@/store/auth'
 import { useT, useTv } from '@/i18n/useT'
 
@@ -113,6 +114,7 @@ export function LoginPage() {
   // le binaire qui fait foi, et c'est lui qu'on veut lire dans un ticket de
   // support.
   const [version, setVersion] = useState('')
+  const { data: update } = useUpdateStatus()
   useEffect(() => {
     let vivant = true
     healthApi.get()
@@ -459,8 +461,23 @@ export function LoginPage() {
                 )}
               </div>
 
-              <div className="text-center text-xs text-slate-500 mt-8 tracking-wide">
-                {version && `LedgerAlps Version : ${version}`}
+              <div className="text-center text-xs text-slate-500 mt-8 tracking-wide space-y-1">
+                {version && <div>{`LedgerAlps Version : ${version}`}</div>}
+                {update?.enabled && update.latest_version && (
+                  <div className={
+                    update.update_available
+                      ? 'text-[11px] text-amber-400'
+                      : update.up_to_date
+                        ? 'text-[11px] text-emerald-400/90'
+                        : 'text-[11px] text-slate-400'
+                  }>
+                    {update.update_available
+                      ? t('ver.miseAJourDispo', { version: update.latest_version })
+                      : update.up_to_date
+                        ? t('ver.aJour', { version: update.latest_version })
+                        : t('ver.derniereDispo', { version: update.latest_version })}
+                  </div>
+                )}
               </div>
             </div>
           </div>

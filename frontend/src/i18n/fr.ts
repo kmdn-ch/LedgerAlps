@@ -1424,4 +1424,12 @@ export const fr = {
   'be.clairConseq2': 'La clé de ce poste est retirée : la phrase de récupération ne servira plus.',
   'be.clairRassure': 'Rien n’est modifié maintenant : la conversion est programmée pour le prochain démarrage, et vous pouvez l’annuler d’ici là.',
   'be.clairConfirmer': 'Revenir en clair',
+
+  // ─── État de version (vérification passive, branche main) ───
+  'ver.aJour': 'Vous êtes sur la dernière version disponible ({version})',
+  'ver.aJourCourt': 'À jour (dernière : {version})',
+  'ver.miseAJourDispo': 'Dernière version disponible : {version} — mise à jour disponible',
+  'ver.derniereDispo': 'Dernière version disponible : {version}',
+  'ver.nonVerifiee': 'Dernière version non vérifiée (hors ligne ou injoignable)',
+  'ver.desactivee': 'Vérification automatique des mises à jour désactivée',
 } as const

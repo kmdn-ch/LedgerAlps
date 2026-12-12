@@ -9,6 +9,7 @@ import {
 import { cn } from '@/utils'
 import { useAuthStore } from '@/store/auth'
 import { settingsApi, healthApi, authApi } from '@/api/client'
+import { useUpdateStatus } from '@/hooks/useUpdateStatus'
 import { AccountBanner } from './AccountBanner'
 import { useT } from '@/i18n/useT'
 import { LedgerAlpsIcon } from '@/components/brand/Logo'
@@ -59,6 +60,8 @@ export function Sidebar() {
     queryFn:  () => healthApi.get().then(r => r.data),
     staleTime: Infinity,
   })
+
+  const { data: update } = useUpdateStatus()
 
   const companyName = company?.company_name || 'LedgerAlps'
   const logoData    = company?.logo_data ?? null
@@ -143,10 +146,26 @@ export function Sidebar() {
                 le même message sans ajouter d'information — seul le numéro
                 de version restait utile à cet endroit. */}
             {health?.version && (
-              <div className="mt-2 pt-2 border-t border-alpine-800 text-right">
-                <span className="text-[9px] text-alpine-600 tabular-nums">
+              <div className="mt-2 pt-2 border-t border-alpine-800 text-right space-y-0.5">
+                <div className="text-[10px] text-alpine-400 tabular-nums">
                   {health.version}
-                </span>
+                </div>
+                {update?.enabled && update.latest_version && (
+                  <div className={cn(
+                    'text-[10px] leading-snug',
+                    update.update_available
+                      ? 'text-amber-400'
+                      : update.up_to_date
+                        ? 'text-emerald-400'
+                        : 'text-alpine-400',
+                  )}>
+                    {update.update_available
+                      ? t('ver.derniereDispo', { version: update.latest_version })
+                      : update.up_to_date
+                        ? t('ver.aJourCourt', { version: update.latest_version })
+                        : t('ver.derniereDispo', { version: update.latest_version })}
+                  </div>
+                )}
               </div>
             )}
           </div>

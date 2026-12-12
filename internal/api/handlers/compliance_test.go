@@ -133,6 +133,28 @@ func TestUpdateCheckDisabledIsInert(t *testing.T) {
 	if body["update_available"] != false {
 		t.Errorf("update_available = %v, want false", body["update_available"])
 	}
+	if body["up_to_date"] != false {
+		t.Errorf("up_to_date = %v, want false", body["up_to_date"])
+	}
+}
+
+func TestUpdateCheckNilCheckerReturnsUpToDateFalse(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.GET("/update-check", NewComplianceHandler(nil).CheckForUpdate)
+
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/update-check", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", w.Code)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	if body["enabled"] != false || body["update_available"] != false || body["up_to_date"] != false {
+		t.Errorf("unexpected body: %v", body)
+	}
 }
 
 // The advisory asking for disk encryption must not reach a machine that already
