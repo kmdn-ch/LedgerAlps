@@ -7,6 +7,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 ## [Unreleased]
 
+### Linux — installeur/mise à jour sans perte de configuration (`scripts/install.sh`)
+
+- **Préservation stricte lors d'une mise à jour :** `scripts/install.sh` écrasait inconditionnellement `/etc/systemd/system/ledgeralps.service`, divergeait de `docs/PRODUCTION.md` (`/etc/ledgeralps/env` vs `/etc/ledgeralps/ledgeralps.env`) et réaffichait la commande d'écrasement de `ledgeralps.env`. Il détecte désormais une installation existante (`ledgeralps.service`, `ledgeralps.env`, ancien `env`, base SQLite ou binaire existant), remplace **uniquement** les binaires de manière atomique après vérification SHA-256, ne touche jamais à l'unité systemd, au fichier d'environnement, aux droits ni à la base, et redémarre automatiquement le service actif.
+- **Première installation simplifiée :** en installation vierge, `scripts/install.sh` génère automatiquement `/etc/ledgeralps/ledgeralps.env` avec un `JWT_SECRET` aléatoire fort (`0640 root:ledgeralps`, sans l'exemple `POSTGRES_DSN` obsolète), démarre le service et n'affiche plus que la commande `ledgeralps-cli bootstrap`. Nettoyage du dossier temporaire garanti via `trap`, retrait des CR dans `valider_chemin`.
+- **Commandes d'installation corrigées et documentées :** ajout de `sudo` (`curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo bash`, et `| sudo LEDGERALPS_VERSION=… bash` pour une version précise) dans `README.md` (nouvelle section « Installation et mise à jour »), `docs/PRODUCTION.md` (aligné sur `/etc/ledgeralps/ledgeralps.env`), `.goreleaser.yaml` et `scripts/install.sh`. Couvert par des tests de non-régression (statiques + exécution isolée en CI Linux).
+
 ### Interface — état passif de la dernière version publiée
 
 - **Affichage de la dernière version disponible (`main` / `releases/latest`) et du statut « à jour »** sur l'écran de connexion, dans le pied de la barre latérale (tous les rôles) et dans la carte **Version** de **Paramètres → Maintenance → Diagnostic**, traduit dans les quatre langues (FR/DE/IT/EN).

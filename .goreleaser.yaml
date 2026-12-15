@@ -218,14 +218,15 @@ release:
     **Linux (x86-64)**
 
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/kmdn-ch/ledgeralps/main/scripts/install.sh | bash
+    curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo bash
     ```
 
     Les paquets `.deb` et `.rpm` ne sont plus publiés depuis la v1.4.5 :
     l'empaquetage suppose de suivre les conventions de plusieurs distributions,
     et personne ne le vérifiait sur une vraie machine. L'archive `.tar.gz`
-    reste publiée et le script ci-dessus l'installe.
-    Pour un déploiement serveur (systemd, PostgreSQL, sauvegardes), voir
+    reste publiée et le script ci-dessus l'installe ou met à jour sans toucher
+    à votre configuration ni à votre base de données.
+    Pour un déploiement serveur (systemd, sauvegardes), voir
     [docs/PRODUCTION.md](https://github.com/kmdn-ch/LedgerAlps/blob/main/docs/PRODUCTION.md).
 
     **Plateformes prises en charge**

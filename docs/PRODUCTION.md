@@ -12,7 +12,31 @@ LedgerAlps est **local-first** : il n'écoute que sur la machine où il tourne
 
 ---
 
-## 1. Installer le binaire
+## 1. Installer ou mettre à jour
+
+### Méthode recommandée (script automatisé)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo bash
+```
+
+Le script vérifie l'empreinte SHA-256 avant d'installer. **En première
+installation**, il crée l'utilisateur système `ledgeralps`, génère
+`/etc/ledgeralps/ledgeralps.env` avec un `JWT_SECRET` aléatoire, installe et
+démarre le service systemd. **En mise à jour**, il remplace uniquement les
+binaires (`/usr/local/bin/ledgeralps-server` et `ledgeralps-cli`), conserve
+intacts votre unité systemd, votre fichier d'environnement (`ledgeralps.env` ou
+l'ancien `env`) ainsi que votre base SQLite, et redémarre le service s'il
+tournait.
+
+Pour installer une version précise (ex. une pré-version), passez la variable
+**après** `sudo` :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo LEDGERALPS_VERSION=v1.6.9-rc2 bash
+```
+
+### Installation manuelle (archive `.tar.gz`)
 
 Téléchargez l'archive depuis la page
 [Releases](https://github.com/kmdn-ch/LedgerAlps/releases/latest).
@@ -116,9 +140,9 @@ User=ledgeralps
 ExecStart=/usr/local/bin/ledgeralps-server
 Restart=on-failure
 
-# Le secret vit dans un fichier lisible par le seul utilisateur du service,
+# Le secret vit dans un fichier lisible par le seul service (root:ledgeralps, 0640),
 # et non dans la ligne de commande (visible de tous via /proc).
-EnvironmentFile=/etc/ledgeralps/env
+EnvironmentFile=/etc/ledgeralps/ledgeralps.env
 
 # Durcissement : le service n'a besoin d'écrire que dans son répertoire de données.
 NoNewPrivileges=true
@@ -132,12 +156,19 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo install -d -m 0750 -o ledgeralps -g ledgeralps /var/lib/ledgeralps /etc/ledgeralps
+sudo install -d -m 0750 -o ledgeralps -g ledgeralps /var/lib/ledgeralps
+sudo install -d -m 0750 -o root -g ledgeralps /etc/ledgeralps
 printf 'JWT_SECRET=%s\nSQLITE_PATH=/var/lib/ledgeralps/ledgeralps.db\n' "$(openssl rand -hex 32)" \
-  | sudo tee /etc/ledgeralps/env > /dev/null
-sudo chmod 0600 /etc/ledgeralps/env
+  | sudo tee /etc/ledgeralps/ledgeralps.env > /dev/null
+sudo chown root:ledgeralps /etc/ledgeralps/ledgeralps.env
+sudo chmod 0640 /etc/ledgeralps/ledgeralps.env
 sudo systemctl enable --now ledgeralps
 ```
+
+> **Ancienne installation avec `/etc/ledgeralps/env` :** ne renommez rien si
+> votre service fonctionne déjà. `scripts/install.sh` détecte l'unité systemd
+> et `/etc/ledgeralps/env` existants et les conserve tels quels lors des mises
+> à jour.
 
 ## 5 bis. Installation sous Windows
 

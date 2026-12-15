@@ -97,6 +97,48 @@ remplacée.
 
 ---
 
+## Installation et mise à jour
+
+### Windows (x86-64)
+
+Téléchargez `LedgerAlps_Setup_*.exe` depuis la page
+[Releases](https://github.com/kmdn-ch/LedgerAlps/releases/latest) et
+double-cliquez. Vos données (`%APPDATA%\LedgerAlps`) sont conservées lors des
+mises à jour.
+
+### Linux (x86-64)
+
+**1. Installer ou mettre à jour** (le script vérifie l'empreinte SHA-256 ; lors
+d'une mise à jour, seuls les binaires sont remplacés — votre configuration,
+votre service systemd et votre comptabilité ne sont pas modifiés) :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo bash
+```
+
+**2. Créer le premier compte administrateur** *(première installation uniquement)* :
+
+```bash
+ledgeralps-cli bootstrap --email=admin@entreprise.ch --password='VotreMotDePasseSolide'
+```
+
+**3. Ouvrir LedgerAlps** dans votre navigateur : `http://localhost:8000`.
+
+<details>
+<summary><b>Installer une version précise ou une pré-version (Linux)</b></summary>
+
+Passez `LEDGERALPS_VERSION` **après** `sudo` (sinon `sudo` efface la variable) :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kmdn-ch/LedgerAlps/main/scripts/install.sh | sudo LEDGERALPS_VERSION=v1.6.9-rc2 bash
+```
+
+Pour une installation manuelle depuis l'archive `.tar.gz`, voir le
+[guide de déploiement](docs/PRODUCTION.md).
+</details>
+
+---
+
 ## Pourquoi local plutôt que cloud
 
 | | LedgerAlps | Solutions cloud |

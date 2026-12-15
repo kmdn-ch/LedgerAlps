@@ -7,9 +7,17 @@ package frontend
 // tenir, c'est que les garde-fous ajoutés ne disparaissent pas sans que quelqu'un le décide.
 
 import (
+	"archive/tar"
+	"compress/gzip"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -250,5 +258,290 @@ func TestLeNomDuFichierPDFSuitLeTypeDuDocument(t *testing.T) {
 	detail := racine(t, "frontend", "src", "pages", "InvoiceDetailPage.tsx")
 	if strings.Contains(detail, "{line.sequence}") {
 		t.Error("InvoiceDetailPage affiche line.sequence : une facture d'avant la 1.6.6 montrerait « 0 » sur chaque ligne")
+	}
+}
+
+// Mise à jour Linux : scripts/install.sh écrasait inconditionnellement /etc/systemd/system/ledgeralps.service,
+// divergeait de docs/PRODUCTION.md (/etc/ledgeralps/env vs ledgeralps.env), réaffichait la commande
+// d'écrasement de ledgeralps.env à chaque mise à jour et documentait « | bash » sans sudo.
+func TestInstallShPreserveLaConfigExistanteEtDocumenteSudo(t *testing.T) {
+	sh := racine(t, "scripts", "install.sh")
+
+	if strings.Contains(sh, "\r") {
+		t.Error("scripts/install.sh contient un octet CR (\\r) : risque d'échec d'interpréteur sous Linux")
+	}
+	if !strings.Contains(sh, `trap cleanup EXIT`) {
+		t.Error("scripts/install.sh ne nettoie pas son dossier temporaire via trap")
+	}
+	if !strings.Contains(sh, `if [ -f "$SERVICE_FILE" ]`) && !strings.Contains(sh, `if [ ! -f "$SERVICE_FILE" ]`) {
+		t.Error("scripts/install.sh n'a aucune garde autour de $SERVICE_FILE : une mise à jour écrase l'unité systemd existante")
+	}
+	if strings.Contains(sh, `EnvironmentFile=-/etc/ledgeralps/ledgeralps.env`) {
+		t.Error("scripts/install.sh écrit encore un EnvironmentFile en dur avec « - » silencieux")
+	}
+	if strings.Contains(sh, "POSTGRES_DSN") {
+		t.Error("scripts/install.sh propose encore POSTGRES_DSN dans son gabarit alors que PostgreSQL est refusé")
+	}
+	if !strings.Contains(sh, "$DATA_DIR/env") {
+		t.Error("scripts/install.sh ne détecte pas un ancien fichier $DATA_DIR/env (issu de docs/PRODUCTION.md)")
+	}
+	if strings.Contains(sh, `$DATA_DIR/ledgeralps.env.example $DATA_DIR/ledgeralps.env`) {
+		t.Error("scripts/install.sh affiche encore une commande qui écrase ledgeralps.env par le gabarit")
+	}
+
+	// La commande documentée exige sudo : « | bash » sans sudo échoue immédiatement.
+	for _, chemin := range [][]string{
+		{"scripts", "install.sh"},
+		{".goreleaser.yaml"},
+		{"README.md"},
+	} {
+		contenu := racine(t, chemin...)
+		nom := filepath.Join(chemin...)
+		if !strings.Contains(contenu, "scripts/install.sh | sudo bash") {
+			t.Errorf("%s ne documente pas la commande « ...scripts/install.sh | sudo bash »", nom)
+		}
+		if strings.Contains(contenu, "scripts/install.sh | bash") {
+			t.Errorf("%s contient encore « scripts/install.sh | bash » sans sudo", nom)
+		}
+	}
+
+	// docs/PRODUCTION.md doit être aligné sur /etc/ledgeralps/ledgeralps.env.
+	prod := racine(t, "docs", "PRODUCTION.md")
+	if !strings.Contains(prod, "/etc/ledgeralps/ledgeralps.env") {
+		t.Error("docs/PRODUCTION.md n'est pas aligné sur /etc/ledgeralps/ledgeralps.env")
+	}
+}
+
+// Exécution réelle de scripts/install.sh dans un bac à sable isolé (Linux / CI Ubuntu) :
+// prouve que :
+//  1. une première installation crée service, config avec JWT_SECRET >= 64 car., et binaires ;
+//  2. une mise à jour ne touche ni au service existant, ni à ledgeralps.env, ni à ledgeralps.db,
+//     et redémarre le service actif ;
+//  3. une mise à jour sur une installation configurée avec /etc/ledgeralps/env (ancien docs/PRODUCTION.md)
+//     conserve le service et /etc/ledgeralps/env intacts sans créer de ledgeralps.env concurrent ;
+//  4. une empreinte SHA-256 invalide avorte avant de remplacer les binaires existants.
+func TestInstallShExecutionInstallationEtMiseAJour(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("exécution directe de scripts/install.sh couverte en CI Linux (et sous Git Bash localement)")
+	}
+
+	scriptPath, err := filepath.Abs(filepath.Join("..", "..", "scripts", "install.sh"))
+	if err != nil {
+		t.Fatalf("abs install.sh: %v", err)
+	}
+
+	// Fabriquer une archive tar.gz réaliste + checksums.txt pour v9.9.9.
+	fixtureDir := t.TempDir()
+	archiveName := "ledgeralps_9.9.9_linux_amd64.tar.gz"
+	archivePath := filepath.Join(fixtureDir, archiveName)
+	ecrireArchiveFactice(t, archivePath, "v9.9.9-server", "v9.9.9-cli")
+
+	rawArchive, err := os.ReadFile(archivePath)
+	if err != nil {
+		t.Fatalf("read archive: %v", err)
+	}
+	sum := sha256.Sum256(rawArchive)
+	sumHex := hex.EncodeToString(sum[:])
+	sumsName := "ledgeralps_9.9.9_checksums.txt"
+	sumsPath := filepath.Join(fixtureDir, sumsName)
+	if err := os.WriteFile(sumsPath, []byte(fmt.Sprintf("%s  %s\n", sumHex, archiveName)), 0o600); err != nil {
+		t.Fatalf("write checksums: %v", err)
+	}
+
+	// Fabriquer un jeu de commandes simulées dans mockBin (placé en tête de PATH).
+	mockBin := filepath.Join(t.TempDir(), "bin")
+	if err := os.MkdirAll(mockBin, 0o755); err != nil {
+		t.Fatalf("mkdir mockBin: %v", err)
+	}
+	ecrireScriptMock := func(nom, corps string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(mockBin, nom), []byte("#!/usr/bin/env bash\n"+corps+"\n"), 0o755); err != nil {
+			t.Fatalf("write mock %s: %v", nom, err)
+		}
+	}
+	ecrireScriptMock("id", `if [ "${1:-}" = "-u" ]; then echo 0; exit 0; fi; exit 0`)
+	ecrireScriptMock("uname", `case "${1:-}" in -s) echo Linux;; -m) echo x86_64;; *) echo Linux;; esac`)
+	ecrireScriptMock("useradd", `exit 0`)
+	ecrireScriptMock("chown", `exit 0`)
+	ecrireScriptMock("getent", `exit 0`)
+	ecrireScriptMock("curl", `
+out=""
+url=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    --proto) shift 2 ;;
+    --tlsv1.2|-fsSL|-fsSL*) shift ;;
+    https://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+case "$url" in
+  *checksums.txt) cp "$MOCK_SUMS" "$out" ;;
+  *.tar.gz)       cp "$MOCK_ARCHIVE" "$out" ;;
+  *)              echo '{"tag_name":"v9.9.9"}' ;;
+esac
+`)
+	ecrireScriptMock("systemctl", `
+echo "$*" >> "$MOCK_SYSTEMCTL_LOG"
+if [ "${1:-}" = "is-active" ]; then
+  [ "${MOCK_SERVICE_ACTIVE:-0}" = "1" ] && exit 0 || exit 3
+fi
+exit 0
+`)
+
+	runInstall := func(t *testing.T, root string, active bool, sumsFile string) (string, error, string) {
+		t.Helper()
+		systemctlLog := filepath.Join(root, "systemctl.log")
+		_ = os.Remove(systemctlLog)
+		cmd := exec.CommandContext(context.Background(), "bash", scriptPath)
+		activeVal := "0"
+		if active {
+			activeVal = "1"
+		}
+		cmd.Env = []string{
+			"PATH=" + mockBin + ":" + os.Getenv("PATH"),
+			"INSTALL_DIR=" + filepath.Join(root, "usr_local_bin"),
+			"DATA_DIR=" + filepath.Join(root, "etc_ledgeralps"),
+			"STATE_DIR=" + filepath.Join(root, "var_lib_ledgeralps"),
+			"LOG_DIR=" + filepath.Join(root, "var_log_ledgeralps"),
+			"SYSTEMD_DIR=" + filepath.Join(root, "etc_systemd_system"),
+			"LEDGERALPS_VERSION=v9.9.9",
+			"MOCK_ARCHIVE=" + archivePath,
+			"MOCK_SUMS=" + sumsFile,
+			"MOCK_SYSTEMCTL_LOG=" + systemctlLog,
+			"MOCK_SERVICE_ACTIVE=" + activeVal,
+		}
+		out, err := cmd.CombinedOutput()
+		logBytes, _ := os.ReadFile(systemctlLog)
+		return string(out), err, string(logBytes)
+	}
+
+	// 1. Première installation vierge.
+	t.Run("premiere_installation", func(t *testing.T) {
+		root := t.TempDir()
+		_ = os.MkdirAll(filepath.Join(root, "usr_local_bin"), 0o755)
+		_ = os.MkdirAll(filepath.Join(root, "etc_systemd_system"), 0o755)
+
+		out, err, scLog := runInstall(t, root, false, sumsPath)
+		if err != nil {
+			t.Fatalf("première installation échouée: %v\n%s", err, out)
+		}
+		envBytes, err := os.ReadFile(filepath.Join(root, "etc_ledgeralps", "ledgeralps.env"))
+		if err != nil {
+			t.Fatalf("ledgeralps.env non créé: %v", err)
+		}
+		envStr := string(envBytes)
+		if !regexp.MustCompile(`(?m)^JWT_SECRET=[0-9a-f]{64}$`).MatchString(envStr) {
+			t.Errorf("JWT_SECRET aléatoire 64 hex manquant dans ledgeralps.env:\n%s", envStr)
+		}
+		if !strings.Contains(envStr, "SQLITE_PATH="+filepath.Join(root, "var_lib_ledgeralps", "ledgeralps.db")) {
+			t.Errorf("SQLITE_PATH inattendu dans ledgeralps.env:\n%s", envStr)
+		}
+		svcBytes, err := os.ReadFile(filepath.Join(root, "etc_systemd_system", "ledgeralps.service"))
+		if err != nil {
+			t.Fatalf("ledgeralps.service non créé: %v", err)
+		}
+		if !strings.Contains(string(svcBytes), "EnvironmentFile="+filepath.Join(root, "etc_ledgeralps", "ledgeralps.env")) {
+			t.Errorf("ledgeralps.service ne référence pas $DATA_DIR/ledgeralps.env:\n%s", string(svcBytes))
+		}
+		if !strings.Contains(scLog, "enable --now ledgeralps") {
+			t.Errorf("première installation devrait activer et démarrer le service, reçu:\n%s", scLog)
+		}
+	})
+
+	// 2. Mise à jour sur une installation existante (avec service personnalisé, /etc/ledgeralps/env et base .db).
+	t.Run("mise_a_jour_preserve_config_et_base", func(t *testing.T) {
+		root := t.TempDir()
+		for _, sub := range []string{"usr_local_bin", "etc_ledgeralps", "var_lib_ledgeralps", "etc_systemd_system"} {
+			_ = os.MkdirAll(filepath.Join(root, sub), 0o755)
+		}
+		origSvc := "[Unit]\nDescription=Perso\n[Service]\nUser=paul\nEnvironmentFile=/etc/ledgeralps/env\n"
+		origEnv := "JWT_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nSQLITE_PATH=/srv/compta/ma_compta.db\n"
+		origDB := "DONNEES_COMPTABLES_EXISTANTES"
+		svcPath := filepath.Join(root, "etc_systemd_system", "ledgeralps.service")
+		envPath := filepath.Join(root, "etc_ledgeralps", "env")
+		dbPath := filepath.Join(root, "var_lib_ledgeralps", "ledgeralps.db")
+		_ = os.WriteFile(svcPath, []byte(origSvc), 0o644)
+		_ = os.WriteFile(envPath, []byte(origEnv), 0o600)
+		_ = os.WriteFile(dbPath, []byte(origDB), 0o600)
+		_ = os.WriteFile(filepath.Join(root, "usr_local_bin", "ledgeralps-server"), []byte("old-server"), 0o755)
+
+		out, err, scLog := runInstall(t, root, true, sumsPath)
+		if err != nil {
+			t.Fatalf("mise à jour échouée: %v\n%s", err, out)
+		}
+		if got, _ := os.ReadFile(svcPath); string(got) != origSvc {
+			t.Errorf("ledgeralps.service a été écrasé lors de la mise à jour !\nreçu:\n%s", string(got))
+		}
+		if got, _ := os.ReadFile(envPath); string(got) != origEnv {
+			t.Errorf("/etc/ledgeralps/env a été modifié lors de la mise à jour !")
+		}
+		if _, err := os.Stat(filepath.Join(root, "etc_ledgeralps", "ledgeralps.env")); err == nil {
+			t.Errorf("un fichier ledgeralps.env concurrent a été créé alors que env existe déjà")
+		}
+		if got, _ := os.ReadFile(dbPath); string(got) != origDB {
+			t.Errorf("ledgeralps.db a été modifié !")
+		}
+		if got, _ := os.ReadFile(filepath.Join(root, "usr_local_bin", "ledgeralps-server")); string(got) != "v9.9.9-server" {
+			t.Errorf("ledgeralps-server n'a pas été mis à jour : %q", string(got))
+		}
+		if !strings.Contains(scLog, "restart ledgeralps") {
+			t.Errorf("le service actif n'a pas été redémarré après mise à jour, systemctl log:\n%s", scLog)
+		}
+		if strings.Contains(out, "ledgeralps-cli bootstrap") {
+			t.Errorf("une mise à jour ne doit pas demander de relancer bootstrap:\n%s", out)
+		}
+	})
+
+	// 3. Empreinte SHA-256 invalide : avorte sans remplacer le binaire existant.
+	t.Run("checksum_invalide_ne_touche_rien", func(t *testing.T) {
+		root := t.TempDir()
+		_ = os.MkdirAll(filepath.Join(root, "usr_local_bin"), 0o755)
+		binPath := filepath.Join(root, "usr_local_bin", "ledgeralps-server")
+		_ = os.WriteFile(binPath, []byte("old-server"), 0o755)
+		badSums := filepath.Join(root, "bad_checksums.txt")
+		_ = os.WriteFile(badSums, []byte("0000000000000000000000000000000000000000000000000000000000000000  "+archiveName+"\n"), 0o600)
+
+		_, err, _ := runInstall(t, root, false, badSums)
+		if err == nil {
+			t.Fatal("attendait un échec sur empreinte SHA-256 invalide")
+		}
+		if got, _ := os.ReadFile(binPath); string(got) != "old-server" {
+			t.Errorf("le binaire existant a été modifié malgré un checksum invalide")
+		}
+	})
+}
+
+func ecrireArchiveFactice(t *testing.T, dest, serverBody, cliBody string) {
+	t.Helper()
+	f, err := os.Create(dest)
+	if err != nil {
+		t.Fatalf("create archive: %v", err)
+	}
+	defer f.Close()
+	gw := gzip.NewWriter(f)
+	tw := tar.NewWriter(gw)
+	for name, body := range map[string]string{
+		"ledgeralps-server": serverBody,
+		"ledgeralps-cli":    cliBody,
+	} {
+		hdr := &tar.Header{
+			Name: name,
+			Mode: 0o755,
+			Size: int64(len(body)),
+		}
+		if err := tw.WriteHeader(hdr); err != nil {
+			t.Fatalf("tar header %s: %v", name, err)
+		}
+		if _, err := tw.Write([]byte(body)); err != nil {
+			t.Fatalf("tar write %s: %v", name, err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatalf("tar close: %v", err)
+	}
+	if err := gw.Close(); err != nil {
+		t.Fatalf("gzip close: %v", err)
 	}
 }
