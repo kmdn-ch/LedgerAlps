@@ -29,6 +29,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 
 - **Actions GitHub (Dependabot #43) :** `github/codeql-action` (`init` et `analyze`) `4.39.5 → 4.39.6`.
 - **Modules Go (Dependabot #42) :** `github.com/ncruces/go-sqlite3` `0.38.2 → 0.39.0` (`go-sqlite3-wasm/v6` `6.7.35401 → 6.8.35500`, compatibilité de base chiffrée `v0.35.3` vérifiée), `golang.org/x/crypto` `0.60.0 → 0.61.0`, `golang.org/x/image` `0.48.0 → 0.49.0`, `golang.org/x/text` `0.44.0 → 0.45.0`.
+- **Frontend npm mineures et correctifs (Dependabot #44) :** `@hookform/resolvers` `7.0.12 → 7.0.13`, `@tanstack/react-query` et `@tanstack/react-query-devtools` `5.108.4 → 5.108.7`, `lucide-react` `1.89.0 → 1.90.0`, `react-hook-form` `7.92.0 → 7.93.0`, `vite` `8.4.1 → 8.4.2`. `npm ls` sans avertissement, `npm audit` à zéro vulnérabilité, typage et construction verts.
 
 ---
 
