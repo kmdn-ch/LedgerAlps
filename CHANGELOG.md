@@ -25,6 +25,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) — Versioning
 - **Mise à jour des mentions de versions et d'outillage périmées** dans la documentation et les commentaires du code : React 19 (`updatecheck`), `@theme` Tailwind v4 (`ComplianceBanner`, `LoginPage`), Node.js `20.19+ / 22.12+` exigé par Vite 8 et couverture Dependabot (`docs/DEVELOPMENT.md`, `.github/workflows/vulncheck.yml`), exemples de version NSIS (`1.6.8`), suppression des références résiduelles à `tailwind.config.js`, `modernc`, Pydantic et FastAPI.
 - **Correction de deux passages documentaires obsolètes** : FAQ multi-utilisateurs dans `README.md` (trois rôles et second facteur livrés, sur le même poste) et retrait de l'encart contradictoire sur le chiffrement de la base en fin de section dans `docs/PRODUCTION.md`.
 
+### Dépendances
+
+- **Actions GitHub (Dependabot #43) :** `github/codeql-action` (`init` et `analyze`) `4.39.5 → 4.39.6`.
+
 ---
 
 ## [1.6.8] — 2026-12-12
