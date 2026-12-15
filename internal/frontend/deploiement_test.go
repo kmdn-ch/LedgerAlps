@@ -390,7 +390,7 @@ fi
 exit 0
 `)
 
-	runInstall := func(t *testing.T, root string, active bool, sumsFile string) (string, error, string) {
+	runInstall := func(t *testing.T, root string, active bool, sumsFile string) (string, string, error) {
 		t.Helper()
 		systemctlLog := filepath.Join(root, "systemctl.log")
 		_ = os.Remove(systemctlLog)
@@ -414,7 +414,7 @@ exit 0
 		}
 		out, err := cmd.CombinedOutput()
 		logBytes, _ := os.ReadFile(systemctlLog)
-		return string(out), err, string(logBytes)
+		return string(out), string(logBytes), err
 	}
 
 	// 1. Première installation vierge.
@@ -423,7 +423,7 @@ exit 0
 		_ = os.MkdirAll(filepath.Join(root, "usr_local_bin"), 0o755)
 		_ = os.MkdirAll(filepath.Join(root, "etc_systemd_system"), 0o755)
 
-		out, err, scLog := runInstall(t, root, false, sumsPath)
+		out, scLog, err := runInstall(t, root, false, sumsPath)
 		if err != nil {
 			t.Fatalf("première installation échouée: %v\n%s", err, out)
 		}
@@ -467,7 +467,7 @@ exit 0
 		_ = os.WriteFile(dbPath, []byte(origDB), 0o600)
 		_ = os.WriteFile(filepath.Join(root, "usr_local_bin", "ledgeralps-server"), []byte("old-server"), 0o755)
 
-		out, err, scLog := runInstall(t, root, true, sumsPath)
+		out, scLog, err := runInstall(t, root, true, sumsPath)
 		if err != nil {
 			t.Fatalf("mise à jour échouée: %v\n%s", err, out)
 		}
@@ -503,7 +503,7 @@ exit 0
 		badSums := filepath.Join(root, "bad_checksums.txt")
 		_ = os.WriteFile(badSums, []byte("0000000000000000000000000000000000000000000000000000000000000000  "+archiveName+"\n"), 0o600)
 
-		_, err, _ := runInstall(t, root, false, badSums)
+		_, _, err := runInstall(t, root, false, badSums)
 		if err == nil {
 			t.Fatal("attendait un échec sur empreinte SHA-256 invalide")
 		}
